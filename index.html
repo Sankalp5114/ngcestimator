@@ -143,14 +143,6 @@ a:hover{ color:var(--amber); }
 .qp-quick span{ font-size:10.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--text-faint); margin-right:4px; }
 .qp-quick button{ background:var(--brand-50); color:var(--brand-2); font-size:12px; font-weight:800; border-radius:999px; padding:6px 12px; transition:background .15s, color .15s; }
 .qp-quick button:hover{ background:var(--brand); color:#fff; }
-.term-nudge{
-  width:100%; display:block; text-align:left; margin-bottom:10px; padding:9px 12px; border-radius:11px; font-size:12px; font-weight:600;
-  color:#8A3A0C; background:linear-gradient(90deg,rgba(242,101,34,.12),rgba(242,101,34,.05)); border:1px dashed rgba(242,101,34,.45);
-  transition:background .15s, transform .1s;
-}
-.term-nudge[hidden]{ display:none; }
-.term-nudge b{ font-weight:800; }
-.term-nudge:hover{ background:rgba(242,101,34,.18); }
 
 /* ── CATEGORY BAR (sticky) ── */
 .cat-bar{
@@ -402,13 +394,6 @@ a:hover{ color:var(--amber); }
 .qp-clear:hover{ color:var(--red); background:rgba(220,38,38,.07); }
 .qp-close{ display:none; width:32px; height:32px; border-radius:50%; background:var(--panel-2); color:var(--text-dim); align-items:center; justify-content:center; }
 
-.term-seg{ display:grid; grid-template-columns:repeat(3,1fr); gap:3px; padding:3px; margin-top:10px; background:var(--panel-2); border-radius:11px; }
-.term-seg button{ display:flex; flex-direction:row; align-items:baseline; justify-content:center; gap:5px; padding:8px 4px; border-radius:9px; white-space:nowrap; background:transparent; color:var(--text-dim); font-size:12px; font-weight:800; line-height:1.2; transition:background .15s, color .15s, box-shadow .15s; }
-.term-seg button small{ font-size:10px; font-weight:700; color:var(--amber); }
-.term-seg button small:empty{ display:none; }
-.term-seg button:hover{ color:var(--text); }
-.term-seg button.active{ background:var(--brand); color:#fff; box-shadow:0 8px 16px -10px rgba(37,132,198,.95); }
-.term-seg button.active small{ color:#FFD9C2; }
 
 .qp-body{ flex:1 1 auto; min-height:0; overflow-y:auto; padding:0 20px; border-top:1px dashed var(--line); }
 .qp-empty{ padding:22px 2px 20px; color:var(--text-dim); font-size:13px; text-align:left; }
@@ -459,7 +444,6 @@ a:hover{ color:var(--amber); }
 .qp-foot{ flex:none; border-top:1px dashed var(--line); background:var(--panel); padding:10px 18px 12px; }
 .sum-row{ display:flex; justify-content:space-between; align-items:baseline; font-size:12.5px; color:var(--text-dim); padding:2px 0; }
 .sum-row .val{ color:var(--text-sub); font-weight:700; font-variant-numeric:tabular-nums; }
-.sum-row.discount .val{ color:var(--green); }
 .sum-row.grand{ margin-top:10px; padding:9px 10px 9px 14px; gap:10px; border-radius:12px; align-items:center; background:linear-gradient(120deg,#0F4E7E,#2584C6); box-shadow:0 14px 24px -16px rgba(15,78,126,.95); }
 .sum-row.grand span:first-child{ font-size:12px; font-weight:800; color:#CFE9FA; text-transform:uppercase; letter-spacing:.08em; }
 .sum-row.grand .val{ font-size:22px; font-weight:800; color:#fff; letter-spacing:-.01em; flex:1; text-align:right; }
@@ -590,6 +574,8 @@ label.dep-row{ cursor:pointer; }
   .est-table .est-cat-sub td{ background:#D9E2F3; font-weight:700; color:#1F3F8F; }
   .est-table .est-cat-sub td.lbl{ text-align:right; }
   .est-table .est-cat-sub td.val{ text-align:center; }
+  .est-table .est-proj td{ background:#EAF4FB; font-weight:800; color:#1F3F8F; font-size:12px; text-align:left; }
+  .est-note{ margin-top:3px; font-size:9.5px; font-weight:700; color:#1F3F8F; }
   .est-table .est-sum td{ background:#fff; font-weight:700; color:#1F3F8F; }
   .est-table .est-sum td.lbl{ text-align:right; }
   .est-table .est-sum td.val{ text-align:center; }
@@ -752,6 +738,41 @@ label.dep-row{ cursor:pointer; }
   .toast{ max-width:none; }
 }
 
+
+.qp-warn{ display:flex; gap:10px; align-items:flex-start; margin:8px 0 10px; padding:10px 12px; border-radius:10px; background:#FFF4E8; border:1px solid #F9D2B0; border-left:3px solid #F26522; color:#8A3A0C; font-size:12px; line-height:1.45; }
+.qp-warn svg{ flex:none; width:16px; height:16px; margin-top:1px; color:#F26522; }
+.qp-warn b{ display:block; font-weight:700; color:#7A3109; margin-bottom:1px; }
+.qp-warn button{ display:inline; margin:0; padding:0; border:0; background:none; font:inherit; font-weight:700; color:var(--brand-2); text-decoration:underline; cursor:pointer; }
+.qp-warn button:hover{ color:var(--brand); }
+
+/* Projects */
+.qp-projects{ margin-top:8px; display:flex; flex-direction:column; gap:4px; }
+.pj-tabs{ display:flex; gap:5px; overflow-x:auto; padding-bottom:3px; scrollbar-width:thin; }
+.pj-tab,.pj-add{ flex:none; display:inline-flex; align-items:center; gap:6px; font:inherit; font-size:11.5px; font-weight:700; padding:5px 11px; border-radius:999px; border:1px solid var(--line); background:#fff; color:var(--text-sub, #44506b); cursor:pointer; max-width:150px; }
+.pj-name{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pj-tab:hover,.pj-add:hover:not(:disabled){ border-color:var(--brand); color:var(--brand-2); }
+.pj-tab.active{ background:var(--brand); border-color:var(--brand); color:#fff; }
+.pj-n{ font-size:10px; font-weight:800; background:var(--brand-50); color:var(--brand-2); border-radius:999px; padding:1px 6px; }
+.pj-tab.active .pj-n{ background:rgba(255,255,255,.25); color:#fff; }
+.pj-add{ border-style:dashed; color:var(--brand-2); } .pj-add:disabled{ opacity:.45; cursor:not-allowed; }
+.pj-region{ display:flex; align-items:center; gap:8px; }
+.pj-region label{ font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--text-faint); }
+.pj-region select{ flex:1; min-width:0; font:inherit; font-size:11.5px; font-weight:600; color:var(--brand-2); background:#fff; border:1px solid var(--line); border-radius:8px; padding:3px 8px; cursor:pointer; }
+.pj-actions{ display:flex; align-items:center; gap:10px; font-size:11.5px; color:var(--text-faint); }
+.pj-cur{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .pj-cur b{ color:var(--text); }
+.pj-cur input{ width:100%; font:inherit; font-size:12px; font-weight:600; padding:3px 8px; border:1px solid var(--brand); border-radius:6px; outline:none; }
+.pj-actions button{ background:none; border:0; color:var(--brand-2); font:inherit; font-size:11.5px; font-weight:700; cursor:pointer; padding:0; }
+.pj-actions button:hover{ text-decoration:underline; } .pj-actions button.armed{ color:var(--red); }
+.proj-sum{ margin-bottom:8px; padding:6px 10px; border-radius:10px; background:var(--panel-2); font-size:11.5px; }
+.proj-sum[hidden]{ display:none; }
+.ps-row{ display:flex; justify-content:space-between; gap:10px; padding:2px 0; color:var(--text-dim); }
+.ps-row b{ color:var(--text-sub); font-variant-numeric:tabular-nums; } .ps-row.on span{ color:var(--brand-2); font-weight:800; }
+/* High availability */
+.qp-ha{ grid-column:1 / -1; display:flex; align-items:center; gap:6px; font-size:10px; color:var(--text-faint); flex-wrap:wrap; }
+.qp-ha span{ text-transform:uppercase; letter-spacing:.05em; font-weight:700; }
+.qp-ha select{ font:inherit; font-size:10.5px; font-weight:600; color:var(--text-sub, #44506b); background:#fff; border:1px solid var(--line); border-radius:6px; padding:2px 20px 2px 6px; cursor:pointer; }
+.qp-ha.on select{ border-color:var(--brand); color:var(--brand-2); background:var(--brand-50); }
+.dep-hint{ font-size:12px; color:var(--text-dim); margin:0 0 6px; }
 </style>
 
 </head>
@@ -826,7 +847,6 @@ label.dep-row{ cursor:pointer; }
       <li>HRC (Hourly Recurring Charges) are applicable only for on-demand services.</li>
       <li>MRC (Monthly Recurring Charges) are applicable for on-demand, term-based, and all other monthly services.</li>
       <li>The stated quote is for a period of one (1) month. Pricing is subject to annual review and revision as necessary.</li>
-      <li><strong>Discount policy for long-term commitments:</strong> a 10% discount applies to commitments of 1 year or more; a 20% discount applies to commitments of 3 years or more. Applicable discounts are adjusted on invoice after fulfilment of the term commitment.</li>
       <li>Amounts shown are an approximate value based on the products selected - this is a summary estimate only to derive and process a budget value. Actual amounts may vary depending on usage and prices prevalent at the time.</li>
     </ol>
       </details>
@@ -850,13 +870,12 @@ label.dep-row{ cursor:pointer; }
               </button>
             </div>
           </div>
-          <div class="term-seg" id="termSeg" role="group" aria-label="Billing term"></div>
+          <div class="qp-projects" id="projBar"></div>
         </div>
         <div class="qp-body" id="quoteBody"></div>
         <div class="qp-foot">
-          <button class="term-nudge" id="termNudge" type="button" hidden></button>
+          <div class="proj-sum" id="projSummary" hidden></div>
           <div class="sum-row"><span>Subtotal</span><span class="val" id="sumSubtotal">₹0.00</span></div>
-          <div class="sum-row discount" id="sumDiscountRow"><span id="sumDiscountLabel">Commitment discount</span><span class="val" id="sumDiscount">₹0.00</span></div>
           <div class="sum-row"><span>GST (18%)</span><span class="val" id="sumGst">₹0.00</span></div>
           <div class="sum-row grand">
             <span>Grand Total</span><span class="val" id="sumGrand">₹0.00</span>
@@ -917,8 +936,6 @@ const CONFIG = {
   CURRENCY_PREFIX: '₹',
   TERM_OPTIONS: [
     { id: 'monthly', label: 'Monthly (no commitment)', discount: 0 },
-    { id: 'year1',   label: '1 Year - 10% off', discount: 0.10 },
-    { id: 'year3',   label: '3 Year - 20% off', discount: 0.20 },
   ],
   CATEGORY_ORDER: [
     'Compute Services', 'Container Services', 'Network Services', 'Storage Services',
@@ -942,14 +959,27 @@ const CONFIG = {
 /* ======================== DATA ======================== */
 const CATALOG = [{"sr": 1, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 2 vCPU, 4 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 1.6, "mrc": 1168.0, "remarks": "", "intro": "2 vCPU , 4 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 2, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 2 vCPU, 8 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 2.05, "mrc": 1496.5, "remarks": "", "intro": "2 vCPU , 8 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 3, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 2 vCPU, 16 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 2.9, "mrc": 2117.0, "remarks": "", "intro": "2 vCPU , 16 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 4, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 4 vCPU, 8 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 3.2, "mrc": 2336.0, "remarks": "", "intro": "4 vCPU , 8 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 5, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 4 vCPU, 16 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 4.1, "mrc": 2993.0, "remarks": "", "intro": "4 vCPU , 16 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 6, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 4 vCPU, 32 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 5.8, "mrc": 4234.0, "remarks": "", "intro": "4 vCPU , 32 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 7, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 8 vCPU, 16 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 6.4, "mrc": 4672.0, "remarks": "", "intro": "8 vCPU , 16 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 8, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 8 vCPU, 32 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 8.2, "mrc": 5986.0, "remarks": "", "intro": "8 vCPU , 32 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 9, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 8 vCPU, 64 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 11.6, "mrc": 8468.0, "remarks": "", "intro": "8 vCPU , 64 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 10, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 12 vCPU, 24 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 9.600000000000001, "mrc": 7008.0, "remarks": "", "intro": "12 vCPU , 24 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 11, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 12 vCPU, 48 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 12.299999999999999, "mrc": 8979.0, "remarks": "", "intro": "12 vCPU , 48 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 12, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 12 vCPU, 96 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 17.4, "mrc": 12702.0, "remarks": "", "intro": "12 vCPU , 96 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 13, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 16 vCPU, 32 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 12.8, "mrc": 9344.0, "remarks": "", "intro": "16 vCPU , 32 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 14, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 16 vCPU, 64 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 16.4, "mrc": 11972.0, "remarks": "", "intro": "16 vCPU , 64 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 15, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 16 vCPU, 128 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 23.2, "mrc": 16936.0, "remarks": "", "intro": "16 vCPU , 128 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 16, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 24 vCPU, 48 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 19.200000000000003, "mrc": 14016.0, "remarks": "", "intro": "24 vCPU , 48 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 17, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 24 vCPU, 96 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 24.599999999999998, "mrc": 17958.0, "remarks": "", "intro": "24 vCPU , 96 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 18, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 24 vCPU, 192 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 34.8, "mrc": 25404.0, "remarks": "", "intro": "24 vCPU , 192 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 19, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 32 vCPU, 64 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 25.6, "mrc": 18688.0, "remarks": "", "intro": "32 vCPU , 64 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 20, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 32 vCPU, 128 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 32.8, "mrc": 23944.0, "remarks": "", "intro": "32 vCPU , 128 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 21, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 32 vCPU, 256 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 46.4, "mrc": 33872.0, "remarks": "", "intro": "32 vCPU , 256 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 22, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 36 vCPU, 72 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 28.8, "mrc": 21024.0, "remarks": "", "intro": "36 vCPU , 72 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 23, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 36 vCPU, 144 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 36.9, "mrc": 26937.0, "remarks": "", "intro": "36 vCPU , 144 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 24, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 36 vCPU, 288 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 52.199999999999996, "mrc": 38106.0, "remarks": "", "intro": "36 vCPU , 288 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 25, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 48 vCPU, 96 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 38.400000000000006, "mrc": 28032.0, "remarks": "", "intro": "48 vCPU , 96 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 26, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 48 vCPU, 192 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 49.199999999999996, "mrc": 35916.0, "remarks": "", "intro": "48 vCPU , 192 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 27, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 48 vCPU, 384 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 69.6, "mrc": 50808.0, "remarks": "", "intro": "48 vCPU , 384 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 28, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 64 vCPU, 128 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 51.2, "mrc": 37376.0, "remarks": "", "intro": "64 vCPU , 128 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 29, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 64 vCPU, 256 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 65.6, "mrc": 47888.0, "remarks": "", "intro": "64 vCPU , 256 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 30, "category": "Compute Services", "serviceName": "Virtual Machine", "plan": "VM of 64 vCPU, 512 GB RAM", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 92.8, "mrc": 67744.0, "remarks": "", "intro": "64 vCPU , 512 GB RAM", "bullets": ["optional add-ons (Guest OS, antivirus, egress data transfer, additional storage, IP addresses) available via subscription and charged based on usage."]}, {"sr": 31, "category": "Compute Services", "serviceName": "Accelerated Compute *", "plan": "VM of 8 vCPU/CPU, 1GPU, 24GB GPU memory, 24GB RAM, 10/25 Gbps network (L4 GPU instance - Low profile)", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 21.391235992878144, "mrc": 15615.61, "remarks": "* This SKU avalability is currently underway", "intro": "Accelerated Compute as a Service provides high-performance computing capabilities on demand, leveraging powerful, specialized hardware such as GPUs (Graphics Processing Units). This service is ideal for workloads requiring intense processing power, such as machine learning, artificial intelligence, big data analytics.", "bullets": []}, {"sr": 32, "category": "Compute Services", "serviceName": "Accelerated Compute *", "plan": "VM of 32 vCPU/CPU, 2GPU, 48GB GPU memory, 48GB RAM, 10/25 Gbps network (GPU instance - Low profile)", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 42.78247198575629, "mrc": 31231.21, "remarks": "* This SKU avalability is currently underway", "intro": "Accelerated Compute as a Service provides high-performance computing capabilities on demand, leveraging powerful, specialized hardware such as GPUs (Graphics Processing Units). This service is ideal for workloads requiring intense processing power, such as machine learning, artificial intelligence, big data analytics.", "bullets": []}, {"sr": 33, "category": "Compute Services", "serviceName": "Accelerated Compute *", "plan": "VM of 64 vCPU/CPU, 4GPU, 96GB GPU memory, 128GB RAM, 10/25 Gbps network (GPU instance - Low profile)", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 85.56494397151258, "mrc": 62462.41, "remarks": "* This SKU avalability is currently underway", "intro": "Accelerated Compute as a Service provides high-performance computing capabilities on demand, leveraging powerful, specialized hardware such as GPUs (Graphics Processing Units). This service is ideal for workloads requiring intense processing power, such as machine learning, artificial intelligence, big data analytics.", "bullets": []}, {"sr": 34, "category": "Compute Services", "serviceName": "Accelerated Compute *", "plan": "VM of 32 vCPU/CPU, 1GPU, 80GB GPU memory, 128GB RAM, 10/25 Gbps network (GPU instance - High profile)", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 178.26029994065118, "mrc": 130130.01999999999, "remarks": "* This SKU avalability is currently underway", "intro": "Accelerated Compute as a Service provides high-performance computing capabilities on demand, leveraging powerful, specialized hardware such as GPUs (Graphics Processing Units). This service is ideal for workloads requiring intense processing power, such as machine learning, artificial intelligence, big data analytics.", "bullets": []}, {"sr": 35, "category": "Compute Services", "serviceName": "Root Volume Disk", "plan": "Root Volume Disk - 1.5 IOPS per GB", "type": "IAAS", "uom": "Per GB", "defaultQty": 1, "otc": 0.0, "hrc": 0.0038, "mrc": 2.78, "remarks": "", "intro": "Provides root volume storage on a per-GB basis, attachable to virtual machines as the primary disk.", "bullets": []}, {"sr": 36, "category": "Compute Services", "serviceName": "License", "plan": "Windows 2 Core License", "type": "NA", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 5.0, "mrc": 3650.0, "remarks": "", "intro": "Microsoft Windows Server Standard 2 Core License, subject to minimum 4 core required per instance", "bullets": ["Number of licenses required = No. of cores per instance / 2"]}, {"sr": 37, "category": "Compute Services", "serviceName": "License", "plan": "RHEL 2 Core Premium Subscription", "type": "NA", "uom": "Per Unit", "defaultQty": 1, "otc": 0, "hrc": 1.67, "mrc": 1219.1, "remarks": "", "intro": "Red Hat Enterprise Linux Server subscription with full support, licensed in 2-core packs.", "bullets": ["Number of subscriptions required = No. of cores per instance / 2"]}, {"sr": 38, "category": "Compute Services", "serviceName": "License", "plan": "Ubuntu 22.04 LTS", "type": "NA", "uom": "Per Unit", "defaultQty": 1, "otc": 0, "hrc": 0.0, "mrc": 0.0, "remarks": "", "intro": "Ubuntu Long Term Support (LTS) with Community Support", "bullets": []}, {"sr": 39, "category": "Container Services", "serviceName": "Kubernetes Cluster", "plan": "Kubernetes - 1 Worker Node - \n4 vCPU, 16GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 4.5, "mrc": 3285.0, "remarks": "", "intro": "Managed Kubernetes Worker Node - Sample Configuration", "bullets": ["Offering showcases a sample configuration ie; VM of 4 vCPU, 16GB RAM.", "Actual charges for worker nodes are based on the selected Virtual Machine size under the Managed Kubernetes Service."]}, {"sr": 40, "category": "Container Services", "serviceName": "Kubernetes Cluster", "plan": "Kubernetes - 1 Master Node -\n4 vCPU, 16GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 4.5, "mrc": 3285.0, "remarks": "", "intro": "Managed Kubernetes Master Node - Sample Configuration", "bullets": ["Offering showcases a sample configuration ie; VM of 4 vCPU, 16GB RAM.", "Actual charges for worker nodes are based on the selected Virtual Machine size under the Managed Kubernetes Service."]}, {"sr": 41, "category": "Container Services", "serviceName": "Kubernetes Cluster", "plan": "Kubernetes per Cluster Management", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 0.0, "mrc": 0.0, "remarks": "", "intro": "The Managed Kubernetes Service Cluster Manager handles full-lifecycle management of Kubernetes clusters, including provisioning, automation, monitoring, and upgrades.", "bullets": []}, {"sr": 42, "category": "Network Services", "serviceName": "Network", "plan": "Application load Balancer - L7 per Mbps", "type": "IAAS/PAAS", "uom": "Per Mbps", "defaultQty": 1, "otc": 0.0, "hrc": 0.42, "mrc": 306.6, "remarks": "", "intro": "An Application Load Balancer (ALB) operates at Layer 7 and is responsible for distributing HTTP, HTTPS, and other application traffic across multiple backend servers or services. It is designed to manage and route complex application traffic using advanced routing capabilities based on content, headers, cookies, and more.This distributes traffic across virtual machines, or servers to avoid overloading any single host without using complex routing protocols. The load balancer ensures that servers are not overloaded and redirects traffic to healthy servers when a single server goes down.", "bullets": []}, {"sr": 43, "category": "Network Services", "serviceName": "Network", "plan": "Network Load Balancer - L4 per Mbps", "type": "IAAS/PAAS", "uom": "Per Mbps", "defaultQty": 1, "otc": 0.0, "hrc": 0.58, "mrc": 423.4, "remarks": "", "intro": "Network Load Balancer (NLB) is a type of load balancer designed to handle high volumes of traffic and distribute it efficiently across multiple servers or resources. It operates at Layer 4 (the transport layer) of the OSI model, meaning it primarily works with TCP and UDP traffic.The load balancer ensures that servers are not overworked and redirects traffic to healthy servers when a single server goes down.", "bullets": []}, {"sr": 44, "category": "Network Services", "serviceName": "VPN Service", "plan": "VPN (site to site) each connection supporting 10 sites", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 6.164383561643835, "mrc": 4500.0, "remarks": "", "intro": "VPN stands for \"Virtual Private Network\" and describes the opportunity to establish a protected network connection when using public networks. VPNs encrypt the internet traffic and disguise users online identity. This makes it more difficult for outsiders to track activities online and steal data. The encryption takes place in real time. This service offers Site-to-Site and Client-to-Site VPN connections. One quantity supports upto 10 Site-to-Site connections.", "bullets": []}, {"sr": 45, "category": "Network Services", "serviceName": "VPN Service", "plan": "VPN (client to site) each connection supporting 120 clients", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 6.164383561643835, "mrc": 4500.0, "remarks": "", "intro": "VPN stands for \"Virtual Private Network\" and describes the opportunity to establish a protected network connection when using public networks. VPNs encrypt the internet traffic and disguise users online identity. This makes it more difficult for outsiders to track activities online and steal data. The encryption takes place in real time. This service offers Client-to-Site VPN connections. One quantity supports upto 120 Client-to-Site connections.", "bullets": []}, {"sr": 46, "category": "Storage Services", "serviceName": "Block Storage", "plan": "Block Volume Storage - 0.5 IOPS per GB", "type": "IAAS", "uom": "Per GB", "defaultQty": 1, "otc": 0.0, "hrc": 0.0021, "mrc": 1.54, "remarks": "", "intro": "Block Storage volume offering sustained performance of 0.5 IOP per GB", "bullets": []}, {"sr": 47, "category": "Storage Services", "serviceName": "Block Storage", "plan": "Block Volume Storage - 1.5 IOPS per GB", "type": "IAAS", "uom": "Per GB", "defaultQty": 1, "otc": 0.0, "hrc": 0.0038, "mrc": 2.78, "remarks": "", "intro": "Block Storage volume offering sustained performance of 1.5 IOPS per GB", "bullets": []}, {"sr": 48, "category": "Storage Services", "serviceName": "Block Storage", "plan": "Block Volume Storage - 2 IOPS per GB", "type": "IAAS", "uom": "Per GB", "defaultQty": 1, "otc": 0.0, "hrc": 0.006, "mrc": 4.38, "remarks": "", "intro": "Block Storage volume offering sustained performance of 2 IOPS per GB", "bullets": []}, {"sr": 49, "category": "Storage Services", "serviceName": "Block Storage", "plan": "Block Volume Storage - 2.5 IOPS per GB", "type": "IAAS", "uom": "Per GB", "defaultQty": 1, "otc": 0.0, "hrc": 0.006, "mrc": 4.38, "remarks": "", "intro": "Block Storage volume offering sustained performance of 2.5 IOPS per GB", "bullets": []}, {"sr": 50, "category": "Storage Services", "serviceName": "File Storage", "plan": "File Share Storage - NFS", "type": "IAAS", "uom": "Per GB", "defaultQty": 1, "otc": 0.0, "hrc": 0.0022, "mrc": 1.61, "remarks": "", "intro": "File Share storage - NFS", "bullets": []}, {"sr": 51, "category": "Storage Services", "serviceName": "Object Storage", "plan": "Enterprise Object Storage", "type": "IAAS", "uom": "Per GB", "defaultQty": 1, "otc": 0.0, "hrc": 0.0038, "mrc": 2.78, "remarks": "", "intro": "Enterprise Object Storage", "bullets": []}, {"sr": 52, "category": "Storage Services", "serviceName": "Object Storage", "plan": "Low-cost Object storage", "type": "IAAS", "uom": "Per GB", "defaultQty": 1, "otc": 0.0, "hrc": 0.0023, "mrc": 1.68, "remarks": "", "intro": "Low-Cost Object Storage", "bullets": []}, {"sr": 53, "category": "Backup Services", "serviceName": "Backup", "plan": "Back-up as a service (Backup target should be at NIC Data Centre and to be part of proposed cloud infrastructure)", "type": "PAAS", "uom": "Per GB", "defaultQty": 1, "otc": 0.0, "hrc": 0.002054794520547945, "mrc": 1.5, "remarks": "", "intro": "Safe and Secure Backup Recovery", "bullets": ["Backup subscription capacity corresponds to the cumulative front-end size of all workloads under protection", "Storage Disk Space for backup needs to be subscribed separately as per consumption requirement."]}, {"sr": 54, "category": "Backup Services", "serviceName": "Backup", "plan": "Backup Storage - 100 GB", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 0.69, "mrc": 503.7, "remarks": "", "intro": "Storage Volume for BACKUP or RETENTION Purpose", "bullets": ["Minimum Pack of 100 GB subscription and available in multiples units of 100GB Pack", "Storage space exceeding subscribed plan limit to be charged as per add on rate applicable"]}, {"sr": 55, "category": "Database Services", "serviceName": "PostgreSQL", "plan": "Postgres - 4 vCPU: 32 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 15.0, "mrc": 10950.0, "remarks": "", "intro": "Managed Database as a Service - PostgreSQL", "bullets": ["Fully managed Enterprise PostgreSQL with enhanced features, security, and enterprise-grade support. Suitable for large, mission-critical applications.", "Includes subscription of Enterprise database license, VM infrastructure of 4 vCPU: 32 GB RAM, and support."]}, {"sr": 56, "category": "Database Services", "serviceName": "PostgreSQL", "plan": "Postgres - 8 vCPU: 64 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 30.0, "mrc": 21900.0, "remarks": "", "intro": "Managed Database as a Service - PostgreSQL", "bullets": ["Fully managed Enterprise PostgreSQL with enhanced features, security, and enterprise-grade support. Suitable for large, mission-critical applications.", "Includes subscription of Enterprise database license, VM infrastructure of 8 vCPU: 64 GB RAM, and support."]}, {"sr": 57, "category": "Database Services", "serviceName": "PostgreSQL", "plan": "Postgres - 16 vCPU: 128 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 60.0, "mrc": 43800.0, "remarks": "", "intro": "Managed Database as a Service - PostgreSQL", "bullets": ["Fully managed Enterprise PostgreSQL with enhanced features, security, and enterprise-grade support. Suitable for large, mission-critical applications.", "Includes subscription of Enterprise database license, VM infrastructure of 16 vCPU: 128 GB RAM, and support."]}, {"sr": 58, "category": "Database Services", "serviceName": "PostgreSQL", "plan": "Postgres - 24 vCPU: 192 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 90.0, "mrc": 65700.0, "remarks": "", "intro": "Managed Database as a Service - PostgreSQL", "bullets": ["Fully managed Enterprise PostgreSQL with enhanced features, security, and enterprise-grade support. Suitable for large, mission-critical applications.", "Includes subscription of Enterprise database license, VM infrastructure of 24 vCPU: 192 GB RAM, and support."]}, {"sr": 59, "category": "Database Services", "serviceName": "PostgreSQL", "plan": "Postgres - 32 vCPU: 256 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 120.0, "mrc": 87600.0, "remarks": "", "intro": "Managed Database as a Service - PostgreSQL", "bullets": ["Fully managed Enterprise PostgreSQL with enhanced features, security, and enterprise-grade support. Suitable for large, mission-critical applications.", "Includes subscription of Enterprise database license, VM infrastructure of 32 vCPU: 256 GB RAM, and support."]}, {"sr": 60, "category": "Database Services", "serviceName": "PostgreSQL", "plan": "Postgres - 64 vCPU: 512 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 240.0, "mrc": 175200.0, "remarks": "", "intro": "Managed Database as a Service - PostgreSQL", "bullets": ["Fully managed Enterprise PostgreSQL with enhanced features, security, and enterprise-grade support. Suitable for large, mission-critical applications.", "Includes subscription of Enterprise database license, VM infrastructure of 64 vCPU: 512 GB RAM, and support."]}, {"sr": 61, "category": "Database Services", "serviceName": "PostgreSQL", "plan": "Postgres - 4 vCPU: 32 GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 13.65, "mrc": 9964.5, "remarks": "", "intro": "Managed Database as a Service - PostgreSQL", "bullets": ["Fully managed PostgreSQL Community Edition with automated updates, patches, monitoring , backups and support . It is robust open-source database for OLTP and analytics.", "Includes subscription of free to use open-source license(Postgresql License), VM infrastructure of 4 vCPU: 32 GB and support."]}, {"sr": 62, "category": "Database Services", "serviceName": "PostgreSQL", "plan": "Postgres - 8 vCPU: 64 GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 27.3, "mrc": 19929.0, "remarks": "", "intro": "Managed Database as a Service - PostgreSQL", "bullets": ["Fully managed PostgreSQL Community Edition with automated updates, patches, monitoring , backups and support . It is robust open-source database for OLTP and analytics.", "Includes subscription of free to use open-source license(Postgresql License), VM infrastructure of 8 vCPU: 64 GB and support."]}, {"sr": 63, "category": "Database Services", "serviceName": "PostgreSQL", "plan": "Postgres - 16 vCPU: 128 GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 54.6, "mrc": 39858.0, "remarks": "", "intro": "Managed Database as a Service - PostgreSQL", "bullets": ["Fully managed PostgreSQL Community Edition with automated updates, patches, monitoring , backups and support . It is robust open-source database for OLTP and analytics.", "Includes subscription of free to use open-source license(Postgresql License), VM infrastructure of 16 vCPU: 128 GB and support."]}, {"sr": 64, "category": "Database Services", "serviceName": "PostgreSQL", "plan": "Postgres - 24 vCPU: 192 GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 81.9, "mrc": 59787.0, "remarks": "", "intro": "Managed Database as a Service - PostgreSQL", "bullets": ["Fully managed PostgreSQL Community Edition with automated updates, patches, monitoring , backups and support . It is robust open-source database for OLTP and analytics.", "Includes subscription of free to use open-source license(Postgresql License), VM infrastructure of 24 vCPU: 192 GB and support."]}, {"sr": 65, "category": "Database Services", "serviceName": "PostgreSQL", "plan": "Postgres - 32 vCPU: 256 GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 109.2, "mrc": 79716.0, "remarks": "", "intro": "Managed Database as a Service - PostgreSQL", "bullets": ["Fully managed PostgreSQL Community Edition with automated updates, patches, monitoring , backups and support . It is robust open-source database for OLTP and analytics.", "Includes subscription of free to use open-source license(Postgresql License), VM infrastructure of 32 vCPU: 256 GB and support."]}, {"sr": 66, "category": "Database Services", "serviceName": "PostgreSQL", "plan": "Postgres - 64 vCPU: 512 GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 218.4, "mrc": 159432.0, "remarks": "", "intro": "Managed Database as a Service - PostgreSQL", "bullets": ["Fully managed PostgreSQL Community Edition with automated updates, patches, monitoring , backups and support . It is robust open-source database for OLTP and analytics.", "Includes subscription of free to use open-source license(Postgresql License), VM infrastructure of 64 vCPU: 512 GB and support."]}, {"sr": 67, "category": "Database Services", "serviceName": "MySQL", "plan": "MySQL - 4 vCPU: 32 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 14.0, "mrc": 10220.0, "remarks": "", "intro": "Managed Database as a Service - MySQL", "bullets": ["Fully managed Enterprise-grade MySQL with enhanced performance, security, and enterprise-grade support. Ideal for mission-critical, high-performance relational workloads.", "Includes subscription of Enterprise database license, VM infrastructure of 4 vCPU: 32 GB RAM, and support."]}, {"sr": 68, "category": "Database Services", "serviceName": "MySQL", "plan": "MySQL - 8 vCPU: 64 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 28.0, "mrc": 20440.0, "remarks": "", "intro": "Managed Database as a Service - MySQL", "bullets": ["Fully managed Enterprise-grade MySQL with enhanced performance, security, and enterprise-grade support. Ideal for mission-critical, high-performance relational workloads.", "Includes subscription of Enterprise database license, VM infrastructure of 8 vCPU: 64 GB RAM, and support."]}, {"sr": 69, "category": "Database Services", "serviceName": "MySQL", "plan": "MySQL - 16 vCPU: 128 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 56.0, "mrc": 40880.0, "remarks": "", "intro": "Managed Database as a Service - MySQL", "bullets": ["Fully managed Enterprise-grade MySQL with enhanced performance, security, and enterprise-grade support. Ideal for mission-critical, high-performance relational workloads.", "Includes subscription of Enterprise database license, VM infrastructure of 16 vCPU: 128 GB RAM, and support."]}, {"sr": 70, "category": "Database Services", "serviceName": "MySQL", "plan": "MySQL - 24 vCPU: 192 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 84.0, "mrc": 61320.0, "remarks": "", "intro": "Managed Database as a Service - MySQL", "bullets": ["Fully managed Enterprise-grade MySQL with enhanced performance, security, and enterprise-grade support. Ideal for mission-critical, high-performance relational workloads.", "Includes subscription of Enterprise database license, VM infrastructure of 24 vCPU: 192 GB RAM, and support."]}, {"sr": 71, "category": "Database Services", "serviceName": "MySQL", "plan": "MySQL - 32 vCPU: 256 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 112.0, "mrc": 81760.0, "remarks": "", "intro": "Managed Database as a Service - MySQL", "bullets": ["Fully managed Enterprise-grade MySQL with enhanced performance, security, and enterprise-grade support. Ideal for mission-critical, high-performance relational workloads.", "Includes subscription of Enterprise database license, VM infrastructure of 32 vCPU: 256 GB RAM, and support."]}, {"sr": 72, "category": "Database Services", "serviceName": "MySQL", "plan": "MySQL - 64 vCPU: 512 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 224.0, "mrc": 163520.0, "remarks": "", "intro": "Managed Database as a Service - MySQL", "bullets": ["Fully managed Enterprise-grade MySQL with enhanced performance, security, and enterprise-grade support. Ideal for mission-critical, high-performance relational workloads.", "Includes subscription of Enterprise database license, VM infrastructure of 64 vCPU: 512 GB RAM, and support."]}, {"sr": 73, "category": "Database Services", "serviceName": "MySQL", "plan": "MySQL - 4 vCPU: 32 GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 12.93, "mrc": 9438.9, "remarks": "", "intro": "Managed Database as a Service - MySQL", "bullets": ["Fully managed MySQL Community Edition with automated updates, patches, monitoring , backups and support. It is a cost-effective, proven relational DB for transactional workloads.", "Includes subscription of free to use open-source license (GPL v2), VM infrastructure of 4 vCPU: 32 GB , and support."]}, {"sr": 74, "category": "Database Services", "serviceName": "MySQL", "plan": "MySQL - 8 vCPU: 64 GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 25.86, "mrc": 18877.8, "remarks": "", "intro": "Managed Database as a Service - MySQL", "bullets": ["Fully managed MySQL Community Edition with automated updates, patches, monitoring , backups and support. It is a cost-effective, proven relational DB for transactional workloads.", "Includes subscription of free to use open-source license (GPL v2), VM infrastructure of 8 vCPU: 64 GB , and support."]}, {"sr": 75, "category": "Database Services", "serviceName": "MySQL", "plan": "MySQL - 16 vCPU: 128 GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 51.72, "mrc": 37755.6, "remarks": "", "intro": "Managed Database as a Service - MySQL", "bullets": ["Fully managed MySQL Community Edition with automated updates, patches, monitoring , backups and support. It is a cost-effective, proven relational DB for transactional workloads.", "Includes subscription of free to use open-source license (GPL v2), VM infrastructure of 16 vCPU: 128 GB , and support."]}, {"sr": 76, "category": "Database Services", "serviceName": "MySQL", "plan": "MySQL - 24 vCPU: 192 GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 77.58, "mrc": 56633.4, "remarks": "", "intro": "Managed Database as a Service - MySQL", "bullets": ["Fully managed MySQL Community Edition with automated updates, patches, monitoring , backups and support. It is a cost-effective, proven relational DB for transactional workloads.", "Includes subscription of free to use open-source license (GPL v2), VM infrastructure of 24 vCPU: 192 GB , and support."]}, {"sr": 77, "category": "Database Services", "serviceName": "MySQL", "plan": "MySQL - 32 vCPU: 256 GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 103.44, "mrc": 75511.2, "remarks": "", "intro": "Managed Database as a Service - MySQL", "bullets": ["Fully managed MySQL Community Edition with automated updates, patches, monitoring , backups and support. It is a cost-effective, proven relational DB for transactional workloads.", "Includes subscription of free to use open-source license (GPL v2), VM infrastructure of 32 vCPU: 256 GB , and support."]}, {"sr": 78, "category": "Database Services", "serviceName": "MySQL", "plan": "MySQL - 64 vCPU: 512 GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 206.88, "mrc": 151022.4, "remarks": "", "intro": "Managed Database as a Service - MySQL", "bullets": ["Fully managed MySQL Community Edition with automated updates, patches, monitoring , backups and support. It is a cost-effective, proven relational DB for transactional workloads.", "Includes subscription of free to use open-source license (GPL v2), VM infrastructure of 64 vCPU: 512 GB , and support."]}, {"sr": 79, "category": "Database Services", "serviceName": "MS SQL", "plan": "MS SQL (Enterprise) - 4 vCPU: 32 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 25.62, "mrc": 18702.6, "remarks": "", "intro": "Managed Database as a Service - MSSQL", "bullets": ["Fully managed Microsoft SQL ENTERPRISE Edition. Ideal for high scalability, advanced analytics, and mission-critical workloads.", "Includes subscription of Enterprise database license, VM infrastructure of 4 vCPU: 32 GB RAM and support."]}, {"sr": 80, "category": "Database Services", "serviceName": "MS SQL", "plan": "MS SQL (Enterprise) - 8 vCPU: 64 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 51.24, "mrc": 37405.2, "remarks": "", "intro": "Managed Database as a Service - MSSQL", "bullets": ["Fully managed Microsoft SQL ENTERPRISE Edition. Ideal for high scalability, advanced analytics, and mission-critical workloads.", "Includes subscription of Enterprise database license, VM infrastructure of 8 vCPU: 64 GB RAM and support."]}, {"sr": 81, "category": "Database Services", "serviceName": "MS SQL", "plan": "MS SQL (Enterprise) - 16 vCPU: 128 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 102.48, "mrc": 74810.4, "remarks": "", "intro": "Managed Database as a Service - MSSQL", "bullets": ["Fully managed Microsoft SQL ENTERPRISE Edition. Ideal for high scalability, advanced analytics, and mission-critical workloads.", "Includes subscription of Enterprise database license, VM infrastructure of 16 vCPU: 128 GB RAM and support."]}, {"sr": 82, "category": "Database Services", "serviceName": "MS SQL", "plan": "MS SQL (Enterprise) - 24 vCPU: 192 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 153.72, "mrc": 112215.6, "remarks": "", "intro": "Managed Database as a Service - MSSQL", "bullets": ["Fully managed Microsoft SQL ENTERPRISE Edition. Ideal for high scalability, advanced analytics, and mission-critical workloads.", "Includes subscription of Enterprise database license, VM infrastructure of 24 vCPU: 192 GB RAM and support."]}, {"sr": 83, "category": "Database Services", "serviceName": "MS SQL", "plan": "MS SQL (Enterprise) - 32 vCPU: 256 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 204.96, "mrc": 149620.8, "remarks": "", "intro": "Managed Database as a Service - MSSQL", "bullets": ["Fully managed Microsoft SQL ENTERPRISE Edition. Ideal for high scalability, advanced analytics, and mission-critical workloads.", "Includes subscription of Enterprise database license, VM infrastructure of 32 vCPU: 256 GB RAM and support."]}, {"sr": 84, "category": "Database Services", "serviceName": "MS SQL", "plan": "MS SQL (Enterprise) - 64 vCPU: 512 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 409.92, "mrc": 299241.6, "remarks": "", "intro": "Managed Database as a Service - MSSQL", "bullets": ["Fully managed Microsoft SQL ENTERPRISE Edition. Ideal for high scalability, advanced analytics, and mission-critical workloads.", "Includes subscription of Enterprise database license, VM infrastructure of 64 vCPU: 512 GB RAM and support."]}, {"sr": 84, "category": "Database Services", "serviceName": "MS SQL", "plan": "MS SQL (Standard) - 4 vCPU: 32 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 27.0, "mrc": 19710.0, "remarks": "", "intro": "Managed Database as a Service - MSSQL", "bullets": ["Fully managed Microsoft SQL STANDARD Edition.Ideal for balanced performance for moderate workloads with Microsoft ecosystem.", "Includes subscription of Standard license, VM infrastructure of 4 vCPU: 32 GB RAM and support."]}, {"sr": 85, "category": "Database Services", "serviceName": "MS SQL", "plan": "MS SQL (Standard) - 8 vCPU: 64 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 54.0, "mrc": 39420.0, "remarks": "", "intro": "Managed Database as a Service - MSSQL", "bullets": ["Fully managed Microsoft SQL STANDARD Edition.Ideal for balanced performance for moderate workloads with Microsoft ecosystem.", "Includes subscription of Standard license, VM infrastructure of 8 vCPU: 64 GB RAM and support."]}, {"sr": 86, "category": "Database Services", "serviceName": "MS SQL", "plan": "MS SQL (Standard) - 16 vCPU: 128 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 108.0, "mrc": 78840.0, "remarks": "", "intro": "Managed Database as a Service - MSSQL", "bullets": ["Fully managed Microsoft SQL STANDARD Edition.Ideal for balanced performance for moderate workloads with Microsoft ecosystem.", "Includes subscription of Standard license, VM infrastructure of 16 vCPU: 128 GB RAM and support."]}, {"sr": 87, "category": "Database Services", "serviceName": "MS SQL", "plan": "MS SQL (Standard) - 24 vCPU: 192 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 162.0, "mrc": 118260.0, "remarks": "", "intro": "Managed Database as a Service - MSSQL", "bullets": ["Fully managed Microsoft SQL STANDARD Edition.Ideal for balanced performance for moderate workloads with Microsoft ecosystem.", "Includes subscription of Standard license, VM infrastructure of 24 vCPU: 192 GB RAM and support."]}, {"sr": 88, "category": "Database Services", "serviceName": "MS SQL", "plan": "MS SQL (Standard) - 32 vCPU: 256 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 216.0, "mrc": 157680.0, "remarks": "", "intro": "Managed Database as a Service - MSSQL", "bullets": ["Fully managed Microsoft SQL STANDARD Edition.Ideal for balanced performance for moderate workloads with Microsoft ecosystem.", "Includes subscription of Standard license, VM infrastructure of 32 vCPU: 256 GB RAM and support."]}, {"sr": 88, "category": "Database Services", "serviceName": "MS SQL", "plan": "MS SQL (Standard) - 64 vCPU: 512 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 432.0, "mrc": 315360.0, "remarks": "", "intro": "Managed Database as a Service - MSSQL", "bullets": ["Fully managed Microsoft SQL STANDARD Edition.Ideal for balanced performance for moderate workloads with Microsoft ecosystem.", "Includes subscription of Standard license, VM infrastructure of 64 vCPU: 512 GB RAM and support."]}, {"sr": 89, "category": "Database Services", "serviceName": "Mongo DB", "plan": "MongoDB - 4 vCPU: 32 GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 6.23, "mrc": 4547.9, "remarks": "", "intro": "Managed Database as a Service - MongoDB", "bullets": ["Fully managed MongoDB Community Edition with automated updates, patches, monitoring , backups and support. It is a NoSQL document database optimized for unstructured data and real-time analytics.", "Includes subscription of SSPL license (subject to minimum 3 nodes for HA), VM infrastructure of 4vCPU: 32 GB RAM and support."]}, {"sr": 90, "category": "Database Services", "serviceName": "Mongo DB", "plan": "MongoDB - 8 vCPU: 64 GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 12.46, "mrc": 9095.8, "remarks": "", "intro": "Managed Database as a Service - MongoDB", "bullets": ["Fully managed MongoDB Community Edition with automated updates, patches, monitoring , backups and support. It is a NoSQL document database optimized for unstructured data and real-time analytics.", "Includes subscription of SSPL license (subject to minimum 3 nodes for HA), VM infrastructure of 8vCPU: 64 GB RAM and support."]}, {"sr": 91, "category": "Database Services", "serviceName": "Mongo DB", "plan": "MongoDB - 16 vCPU: 128 GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 24.92, "mrc": 18191.6, "remarks": "", "intro": "Managed Database as a Service - MongoDB", "bullets": ["Fully managed MongoDB Community Edition with automated updates, patches, monitoring , backups and support. It is a NoSQL document database optimized for unstructured data and real-time analytics.", "Includes subscription of SSPL license (subject to minimum 3 nodes for HA), VM infrastructure of 16vCPU: 128 GB RAM and support."]}, {"sr": 92, "category": "Database Services", "serviceName": "Mongo DB", "plan": "MongoDB - 24 vCPU: 192 GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 37.38, "mrc": 27287.4, "remarks": "", "intro": "Managed Database as a Service - MongoDB", "bullets": ["Fully managed MongoDB Community Edition with automated updates, patches, monitoring , backups and support. It is a NoSQL document database optimized for unstructured data and real-time analytics.", "Includes subscription of SSPL license (subject to minimum 3 nodes for HA), VM infrastructure of 24vCPU: 192 GB RAM and support."]}, {"sr": 93, "category": "Database Services", "serviceName": "Mongo DB", "plan": "MongoDB - 32 vCPU: 256 GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 49.84, "mrc": 36383.2, "remarks": "", "intro": "Managed Database as a Service - MongoDB", "bullets": ["Fully managed MongoDB Community Edition with automated updates, patches, monitoring , backups and support. It is a NoSQL document database optimized for unstructured data and real-time analytics.", "Includes subscription of SSPL license (subject to minimum 3 nodes for HA), VM infrastructure of 32vCPU: 256 GB RAM and support."]}, {"sr": 94, "category": "Database Services", "serviceName": "Mongo DB", "plan": "MongoDB (Enterprise) - 4 vCPU: 32 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 12.0, "mrc": 8760.0, "remarks": "", "intro": "Managed Database as a Service - MongoDB", "bullets": ["Fully managed Enterprise MongoDB with advanced features,security, scalability, and enterprise-grade support. It is a NoSQL document database optimized for unstructured data and real-time analytics for mission-critical workloads.", "Includes subscription of Enteprise database license ( with minimum 3 nodes to be subscribed for HA), VM infrasturcture of 4vCPU: 32 GB RAM and support."]}, {"sr": 95, "category": "Database Services", "serviceName": "Mongo DB", "plan": "MongoDB (Enterprise) - 8 vCPU: 64 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 24.0, "mrc": 17520.0, "remarks": "", "intro": "Managed Database as a Service - MongoDB", "bullets": ["Fully managed Enterprise MongoDB with advanced features,security, scalability, and enterprise-grade support. It is a NoSQL document database optimized for unstructured data and real-time analytics for mission-critical workloads.", "Includes subscription of Enteprise database license ( with minimum 3 nodes to be subscribed for HA), VM infrasturcture of 8vCPU: 64 GB RAM and support."]}, {"sr": 96, "category": "Database Services", "serviceName": "Mongo DB", "plan": "MongoDB (Enterprise) - 16 vCPU: 128 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 48.0, "mrc": 35040.0, "remarks": "", "intro": "Managed Database as a Service - MongoDB", "bullets": ["Fully managed Enterprise MongoDB with advanced features,security, scalability, and enterprise-grade support. It is a NoSQL document database optimized for unstructured data and real-time analytics for mission-critical workloads.", "Includes subscription of Enteprise database license ( with minimum 3 nodes to be subscribed for HA), VM infrasturcture of 16vCPU: 128 GB RAM and support."]}, {"sr": 97, "category": "Database Services", "serviceName": "Mongo DB", "plan": "MongoDB (Enterprise) - 24 vCPU: 192 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 72.0, "mrc": 52560.0, "remarks": "", "intro": "Managed Database as a Service - MongoDB", "bullets": ["Fully managed Enterprise MongoDB with advanced features,security, scalability, and enterprise-grade support. It is a NoSQL document database optimized for unstructured data and real-time analytics for mission-critical workloads.", "Includes subscription of Enteprise database license ( with minimum 3 nodes to be subscribed for HA), VM infrasturcture of 24vCPU: 192 GB RAM and support."]}, {"sr": 98, "category": "Database Services", "serviceName": "Mongo DB", "plan": "MongoDB (Enterprise) - 32 vCPU: 256 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 96.0, "mrc": 70080.0, "remarks": "", "intro": "Managed Database as a Service - MongoDB", "bullets": ["Fully managed Enterprise MongoDB with advanced features,security, scalability, and enterprise-grade support. It is a NoSQL document database optimized for unstructured data and real-time analytics for mission-critical workloads.", "Includes subscription of Enteprise database license ( with minimum 3 nodes to be subscribed for HA), VM infrasturcture of 32vCPU: 256 GB RAM and support."]}, {"sr": 99, "category": "Database Services", "serviceName": "Redis", "plan": "Redis - 4 vCPU: 64 GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 40.0, "mrc": 29200.0, "remarks": "", "intro": "Managed Database as a Service - Redis", "bullets": ["Fully managed Redis Community edition for caching , real-time analytics and session storage.It is a Low-latency,cost-effective, high-speed caching and in-memory data store for performance of critical apps.", "Includes subscription of free to use open-source license(BSD 3-Clause), VM infrastructure of 4 vCPU: 64 GB RAM and support."]}, {"sr": 100, "category": "Database Services", "serviceName": "Redis", "plan": "Redis - 8 vCPU: 128 GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 80.0, "mrc": 58400.0, "remarks": "", "intro": "Managed Database as a Service - Redis", "bullets": ["Fully managed Redis Community edition for caching , real-time analytics and session storage.It is a Low-latency,cost-effective, high-speed caching and in-memory data store for performance of critical apps.", "Includes subscription of free to use open-source license(BSD 3-Clause), VM infrastructure of 8 vCPU: 128 GB RAM and support."]}, {"sr": 101, "category": "Database Services", "serviceName": "Redis", "plan": "Redis - 16 vCPU: 256 GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 160.0, "mrc": 116800.0, "remarks": "", "intro": "Managed Database as a Service - Redis", "bullets": ["Fully managed Redis Community edition for caching , real-time analytics and session storage.It is a Low-latency,cost-effective, high-speed caching and in-memory data store for performance of critical apps.", "Includes subscription of free to use open-source license(BSD 3-Clause), VM infrastructure of 16 vCPU: 256 GB RAM and support."]}, {"sr": 102, "category": "Database Services", "serviceName": "Distributed NoSQL", "plan": "Distributed NoSQL DB - 4 vCPU: 64GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 49.0, "mrc": 35770.0, "remarks": "", "intro": "Managed Database Service - Distributed NoSQL", "bullets": ["Fully managed Community Edition distributed NoSQL database optimized for interactive applications, caching, and real-time data access.", "Includes subscription of free to use open-source license (with minimum 3 nodes to be subscribed for HA), VM Infrastructure of 4 vCPU: 64GB RAM and support."]}, {"sr": 103, "category": "Database Services", "serviceName": "Cassandra", "plan": "Cassandra DB - 16 vCPU: 128 GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 49.0, "mrc": 35770.0, "remarks": "", "intro": "Managed Database as a Service - Cassandra", "bullets": ["Fully managed Apache Cassandra Community edition with automated updates, patches, monitoring , backups and support. It is a distributed NoSQL database optimized for high-write throughput, scalability, and resilient architecture.", "Includes subscription of free to use open-source license ie Apache License 2.0 (with minimum 3 nodes to be subscribed for HA), VM Infrastructure of 16 vCPU: 128 GB RAM and support."]}, {"sr": 104, "category": "Database Services", "serviceName": "Distributed NoSQL", "plan": "Cassandra DB (Enterprise) - 16 vCPU: 128 GB RAM with enterprise support", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 132.25, "mrc": 96542.5, "remarks": "", "intro": "Managed Database as a Service - Cassandra", "bullets": ["Fully managed Enterprise CASSANDRA with advanced features,security, scalability, and enterprise-grade support. It is a distributed NoSQL database optimized for high-write throughput, scalability, and resilient architecture for mission critical workloads and resilence.", "Includes subscription of Enterprise database license (with minimum 3 nodes to be subscribed for HA), VM infrastructure of 16 vCPU: 128 GB RAM and support ."]}, {"sr": 105, "category": "Database Services", "serviceName": "Open Search", "plan": "Open search - 32 vCPU, 128 GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 75.48, "mrc": 55100.4, "remarks": "", "intro": "Managed Database as a Service - Opensearch", "bullets": ["Fully managed OpenSearch Community Edition with automated updates, patches, monitoring, backups and support. It is a platform for search, observability, log management, and analytics dashboards.", "Includes subscription of free to use open-source license ie Apache License 2.0, (with minimum 3 nodes to be subscribed for HA), VM infrastructure of 32 vCPU: 128 GB and support."]}, {"sr": 106, "category": "Database Services", "serviceName": "ElasticSearch", "plan": "Elasticsearch Enterprise - 16 vCPU, 64 GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 75.48, "mrc": 55100.4, "remarks": "", "intro": "Managed Database as a Service - Elasticsearch", "bullets": ["Fully managed Enterprise Elasticsearch engine with advanced features,security, scalability, and enterprise-grade support for real-time text search, analytics, and log monitoring. Supports scalable clusters and observability integrations.", "Includes subscription of Enterprise database license (with minimum 3 nodes to be subscribed for HA), VM Infrastructure of 16 vCPU : 64 GB RAM and support."]}, {"sr": 107, "category": "Database Services", "serviceName": "Hadoop", "plan": "Hadoop - 16 vCPU: 128 GB RAM", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 17.25, "mrc": 12592.5, "remarks": "", "intro": "Managed Database as a Service - Hadoop", "bullets": ["Fully managed, Hadoop Community Edition with automated updates, patches, monitoring, backups and support. It is a big data framework for batch processing, ETL, and large-scale analytics with tools including HDFS, YARN, with optional support for Hive, Spark, and other Hadoop ecosystem tools.", "Includes subscription of free to use open-source license, ie Apache License 2.0 ( with minimum 5 nodes: 1 NameNode, 1 ResourceManager, 3 DataNodes), VM infrastructure of 16 vCPU: 128 GB RAM and support."]}, {"sr": 108, "category": "Security Services", "serviceName": "Next Gen Firewall", "plan": "Next Gen Firewall ( NGFW)", "type": "IAAS/PAAS", "uom": "Per Mbps", "defaultQty": 1, "otc": 0.0, "hrc": 0.7, "mrc": 511.0, "remarks": "", "intro": "A Next-Generation Firewall (NGFW) is an advanced security solution that goes beyond traditional firewalls by integrating deep packet inspection (DPI), intrusion prevention (IPS), application control, and advanced threat intelligence to protect networks against modern cyber threats.", "bullets": []}, {"sr": 109, "category": "Security Services", "serviceName": "Web Application Firewall (WAF)", "plan": "WAF - 2 Mbps throughput number of request", "type": "IAAS/PAAS", "uom": "Per Mbps", "defaultQty": 1, "otc": 0.0, "hrc": 0.76, "mrc": 554.8, "remarks": "", "intro": "Web application firewall(WAF), is a virtual security appliance, cloud service designed to protect organizations at the application level by filtering, monitoring and analyzing HTTP and HTTPS traffic between the web applications and the internet. It protects web applications from attacks such as cross-site forgery, server-side request forgery, file inclusion, and SQL injection. Also, it also safeguards applications and websites against vulnerabilities, exploitations and zero-day assaults. The Web Application Firewall service is measured based on metrics such as web traffic volume, the number of protected applications, and the range of security features enabled.", "bullets": []}, {"sr": 110, "category": "Security Services", "serviceName": "Web Application Firewall (WAF)", "plan": "WAF - 5 Mbps throughput number of request", "type": "IAAS/PAAS", "uom": "Per Mbps", "defaultQty": 1, "otc": 0.0, "hrc": 0.76, "mrc": 554.8, "remarks": "", "intro": "Web application firewall(WAF), is a virtual security appliance, cloud service designed to protect organizations at the application level by filtering, monitoring and analyzing HTTP and HTTPS traffic between the web applications and the internet. It protects web applications from attacks such as cross-site forgery, server-side request forgery, file inclusion, and SQL injection. Also, it also safeguards applications and websites against vulnerabilities, exploitations and zero-day assaults. The Web Application Firewall service is measured based on metrics such as web traffic volume, the number of protected applications, and the range of security features enabled.", "bullets": []}, {"sr": 111, "category": "Security Services", "serviceName": "Hardware Security Module (HSM)", "plan": "Hardware Security Module Protected Keys - 10 keys", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 0.17123287671232876, "mrc": 125.0, "remarks": "", "intro": "HSM safeguards and manages secrets (digital keys), performs encryption and decryption functions for digital signatures, strong authentication and other cryptographic functions. The HSM - 10 Keys service is measured based on the number of cryptographic keys supported by the HSM module. Each Offering includes the capability to handle up to 10 cryptographic keys with advanced security features such as tamper resistance, secure key storage, and support for various cryptographic algorithms.", "bullets": []}, {"sr": 112, "category": "Security Services", "serviceName": "Secure Sockets Layer (SSL) Certificate", "plan": "SSL Certificate", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 1.9383424657534247, "mrc": 1414.99, "remarks": "", "intro": "An SSL certificate is a digital certificate that authenticates a website's identity and enables an encrypted connection. It is a security protocol that creates an encrypted link between a web server and a web browser. It displays important information for verifying the owner of a website and encrypting web traffic with SSL/TLS, including the public key, the issuer of the certificate, and the associated subdomains. SSL Certificate product is offered to help provision certificate which enables secure communication. The generated SSL certificates enable websites to use HTTPS.", "bullets": []}, {"sr": 113, "category": "Security Services", "serviceName": "Security Information and Event Management (SIEM)", "plan": "SIEM -500 EPS", "type": "PAAS", "uom": "Per Pack", "defaultQty": 1, "otc": 0.0, "hrc": 86.25, "mrc": 62962.5, "remarks": "", "intro": "SIEM is a security solution that helps organizations recognize and address potential security threats and vulnerabilities before they have a chance to disrupt business operations. It help enterprise security teams detect user behavior anomalies and use artificial intelligence (AI) to automate many of the manual processes associated with threat detection and incident response. The SIEM - 500 EPS service is measured based on the volume of security events processed per second, with a capacity to handle up to 500 events. Options may vary for data retention, advanced correlation rules, and integration with threat intelligence feeds.", "bullets": []}, {"sr": 114, "category": "Security Services", "serviceName": "Anti-Malware", "plan": "Anti-malware - 100 Devices", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 9.42054794520548, "mrc": 6877.0, "remarks": "", "intro": "Anti-Malware is a free real-time protection that helps identify and remove viruses, spyware, and other malicious software. It generates alerts when known malicious or unwanted software tries to install itself or run on your VMS. The Anti-Malware Protection - 100 Devices service is quantified based on its capacity to protect up to 100 devices from malware and malicious threats. Options may include options for threat detection methods, real-time scanning, and regular updates to malware signatures.", "bullets": []}, {"sr": 115, "category": "Security Services", "serviceName": "Log analysis or log visualisation as a Service", "plan": "Log Monitoring & Data Visualization as a service", "type": "IAAS", "uom": "Per GB", "defaultQty": 1, "otc": 0.0, "hrc": 33.21346575342466, "mrc": 24245.83, "remarks": "", "intro": "A service that collects, analyzes, and visualizes log data from various sources within an organization. It helps identify patterns, detect anomalies, and improve troubleshooting by providing insights into system performance and security events.", "bullets": []}, {"sr": 116, "category": "Security Services", "serviceName": "Vulnerability Assesment as a Service", "plan": "Vulnerability Assessment per Instance", "type": "IAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 0.14267123287671232, "mrc": 104.15, "remarks": "", "intro": "Vulnerability Assessment is a comprehensive security testing process that identifies weaknesses in an organization's IT infrastructure, applications, and networks. It helps in understanding potential risks as well as prevents cyberattacks by detecting security gaps before hackers exploit them.", "bullets": []}, {"sr": 117, "category": "Security Services", "serviceName": "Distributed Denial of Service (DDoS)", "plan": "DDOS Protection Service - Layer 3 and 4", "type": "IAAS/PAAS", "uom": "Per Mbps", "defaultQty": 1, "otc": 0.0, "hrc": 0.12, "mrc": 87.6, "remarks": "", "intro": "A Distributed Denial of Service (DDoS) protection service focused on Layers 3 (network) and 4 (transport), preventing volumetric and protocol-based attacks. It ensures the availability of your infrastructure by mitigating large-scale traffic floods and targeted attacks.", "bullets": []}, {"sr": 118, "category": "Security Services", "serviceName": "Distributed Denial of Service (DDoS)", "plan": "DDOS Protection Service - Layer 7", "type": "IAAS/PAAS", "uom": "Per Mbps", "defaultQty": 1, "otc": 0.0, "hrc": 0.14, "mrc": 102.2, "remarks": "", "intro": "Layer 7 DDoS protection targets application-level attacks, ensuring your web applications remain available during sophisticated, targeted attacks. It identifies and mitigates threats such as HTTP floods and slow-rate attacks that can bypass traditional DDoS defenses.", "bullets": []}, {"sr": 119, "category": "Security Services", "serviceName": "Identity and Access Management (IDAM)", "plan": "Identity and Access Management (IDAM)", "type": "PAAS", "uom": "Per user", "defaultQty": 1, "otc": 0.0, "hrc": 0.0, "mrc": 0.0, "remarks": "", "intro": "IDAM provides a centralized solution for managing user identities and access rights within an organization. It ensures that only authorized individuals can access specific resources, enhancing security and compliance by enforcing strict access controls.", "bullets": []}, {"sr": 120, "category": "Security Services", "serviceName": "Server Security AV", "plan": "Server Security AV", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 0.16068493150684932, "mrc": 117.3, "remarks": "", "intro": "Antivirus protection for servers, ensuring that server environments are protected against malware, ransomware, and other security threats. It offers real-time threat detection, scanning, and removal, keeping critical server infrastructure secure.", "bullets": []}, {"sr": 121, "category": "Messaging Services", "serviceName": "Messaging Services", "plan": "Kafka - 4vCPU: 16 GB RAM (min. 2 nodes to be subscribed)", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 100.0, "mrc": 73000.0, "remarks": "", "intro": "Messageing Service - Kafka", "bullets": ["Fully managed, Apache Kafka Community edition for real-time event streaming, log aggregation, and data pipelines. Ideal for building high-throughput, fault-tolerant data streams with community support, monitoring, backups, and lifecycle management.", "Includes subscription of free to use open-source license ie Apache License 2.0 (with minimum 3 nodes to be subscribed), VM Infrastructure of 4vCPU: 16 GB RAM and support."]}, {"sr": 122, "category": "Messaging Services", "serviceName": "Messaging Services", "plan": "Message Queue/Rabbit MQ - 4vCPU: 16 GB RAM (min. 2 nodes to be subscribed)", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 50.0, "mrc": 36500.0, "remarks": "", "intro": "Messageing Service - RabbitMQ", "bullets": ["Fully managed RabbitMQ Community edition for reliable message delivery, pub-sub, and queuing across distributed applications. Ideal for lightweight messaging, microservices, and IoT integrations.", "Includes subscription of free to use open-source license (Mozilla Public License 2.0, with minimum 3 nodes to be subscribed ), VM Infrastructure of 4vCPU: 16 GB RAM and support."]}, {"sr": 123, "category": "Migration Services", "serviceName": "Data Migration as a Service", "plan": "Data Migration as a Service - per 100 GB", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 0.0, "mrc": 0.0, "remarks": "", "intro": "Data movement, or migration, services refer to the process of transferring data from one location or system to another. This service pack includes tools, expertise and complete activity support for 100 GB data movement.", "bullets": []}, {"sr": 124, "category": "Migration Services", "serviceName": "Database Migration as a Service", "plan": "Source and Destination as same DB type - Per 100GB", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 175.0, "hrc": 0.23972602739726026, "mrc": 175.0, "remarks": "", "intro": "DATABASE MIGRATION ACROSS HOMOGENEOUS DATABASES - This service is designed for organizations transitioning databases between the source and destination are same database engines, the schema structure, data types, and database code are compatible with source and target databases (e.g., MS SQl to MS SQL, MySQL to MySQL, PostgreSQL to PostgreSQL).", "bullets": ["Supports homogeneous database migrations from Oracle, SQL Server, PostgreSQL, MySQL, MongoDB, MariaDB, and other databases.", "SOFTWARE, or LICENSES, or TOOLS needed to support the delivery of the project is included."]}, {"sr": 125, "category": "Migration Services", "serviceName": "Database Migration as a Service", "plan": "Source and Destination as same DB type - Per 500GB", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0, "hrc": 1.1986301369863013, "mrc": 875.0, "remarks": "", "intro": "DATABASE MIGRATION ACROSS HOMOGENEOUS DATABASES - This service is designed for organizations transitioning databases between the source and destination are same database engines, the schema structure, data types, and database code are compatible with source and target databases (e.g., MS SQl to MS SQL, MySQL to MySQL, PostgreSQL to PostgreSQL).", "bullets": ["Supports homogeneous database migrations from Oracle, SQL Server, PostgreSQL, MySQL, MongoDB, MariaDB, and other databases.", "SOFTWARE, or LICENSES, or TOOLS needed to support the delivery of the project is included."]}, {"sr": 126, "category": "Migration Services", "serviceName": "Database Migration as a Service", "plan": "Source and Destination as same DB type - Per 1000GB", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0, "hrc": 2.3972602739726026, "mrc": 1750.0, "remarks": "", "intro": "DATABASE MIGRATION ACROSS HOMOGENEOUS DATABASES - This service is designed for organizations transitioning databases between the source and destination are same database engines, the schema structure, data types, and database code are compatible with source and target databases (e.g., MS SQl to MS SQL, MySQL to MySQL, PostgreSQL to PostgreSQL).", "bullets": ["Supports homogeneous database migrations from Oracle, SQL Server, PostgreSQL, MySQL, MongoDB, MariaDB, and other databases.", "SOFTWARE, or LICENSES, or TOOLS needed to support the delivery of the project is included."]}, {"sr": 127, "category": "Migration Services", "serviceName": "Database Migration as a Service", "plan": "Source and Destination as different DB types - Per 100GB", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 250.0, "hrc": 0.3424657534246575, "mrc": 250.0, "remarks": "", "intro": "DATABASE MIGRATION ACROSS HETEROGENEOUS DATABASES -This service supports transitions between different database engines (e.g., SQL Server to PostgreSQL, Oracle to Aurora, and NoSQL to SQL migrations, etc). This involves adapting the application and database schemas to suit the new platform while preserving business logic, performance, and security standards.", "bullets": ["Supports heterogeneous database migrations from Oracle, SQL Server, PostgreSQL, MySQL, MongoDB, MariaDB, and other databases.", "SOFTWARE, or LICENSES, or TOOLS needed to support the delivery of the project is included."]}, {"sr": 128, "category": "Migration Services", "serviceName": "Database Migration as a Service", "plan": "Source and Destination as different DB types - Per 500GB", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0, "hrc": 1.7123287671232876, "mrc": 1250.0, "remarks": "", "intro": "DATABASE MIGRATION ACROSS HETEROGENEOUS DATABASES -This service supports transitions between different database engines (e.g., SQL Server to PostgreSQL, Oracle to Aurora, and NoSQL to SQL migrations, etc). This involves adapting the application and database schemas to suit the new platform while preserving business logic, performance, and security standards.", "bullets": ["Supports heterogeneous database migrations from Oracle, SQL Server, PostgreSQL, MySQL, MongoDB, MariaDB, and other databases.", "SOFTWARE, or LICENSES, or TOOLS needed to support the delivery of the project is included."]}, {"sr": 129, "category": "Migration Services", "serviceName": "Database Migration as a Service", "plan": "Source and Destination as different DB types - Per 1000GB", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0, "hrc": 3.4246575342465753, "mrc": 2500.0, "remarks": "", "intro": "DATABASE MIGRATION ACROSS HETEROGENEOUS DATABASES -This service supports transitions between different database engines (e.g., SQL Server to PostgreSQL, Oracle to Aurora, and NoSQL to SQL migrations, etc). This involves adapting the application and database schemas to suit the new platform while preserving business logic, performance, and security standards.", "bullets": ["Supports heterogeneous database migrations from Oracle, SQL Server, PostgreSQL, MySQL, MongoDB, MariaDB, and other databases.", "SOFTWARE, or LICENSES, or TOOLS needed to support the delivery of the project is included."]}, {"sr": 130, "category": "Value Added Services", "serviceName": "Monitoring Services- Cloud Infrastructure, Service and workloads", "plan": "Monitoring Services- Cloud \nInfrastructure, Service and \nworkloads", "type": "PAAS", "uom": "Per Node", "defaultQty": 1, "otc": 0.0, "hrc": 0.684931506849315, "mrc": 500.0, "remarks": "", "intro": "MONITORING SERVICE - This service provides continuous monitoring of standard metrics, logs, and traces, with measurement parameters benchmarked against predefined thresholds.", "bullets": ["In the event of any deviation from these thresholds, the system will automatically trigger alerts and notifications, which are delivered to customers in real time and simultaneously reflected on the web-based monitoring dashboard."]}, {"sr": 131, "category": "Value Added Services", "serviceName": "Load Testing", "plan": "Load Testing", "type": "PAAS", "uom": "Per Unit", "defaultQty": 1, "otc": 0.0, "hrc": 20.54794520547945, "mrc": 15000.0, "remarks": "", "intro": "Fully managed load and performance testing platform that simulates concurrent users, request patterns, and traffic spikes. Provides automated test execution, real-time metrics, and detailed performance reports to validate application scalability and reliability. The service delivers a ready-to-use environment with automated provisioning of test agents, scaling for large test loads, and centralized result dashboards.", "bullets": []}, {"sr": 132, "category": "Value Added Services", "serviceName": "App Performance Manager (APM)", "plan": "App Performance Manager (APM)", "type": "PAAS", "uom": "Per Instance", "defaultQty": 1, "otc": 0.0, "hrc": 0.684931506849315, "mrc": 500.0, "remarks": "", "intro": "This service provides deep visibility into application performance through distributed tracing, transaction monitoring, and resource utilization analysis. It enables proactive detection of bottlenecks, error tracking, and performance optimization across application components and infrastructure layers.", "bullets": []}, {"sr": 133, "category": "Value Added Services", "serviceName": "DevOps As a Service", "plan": "Devops", "type": "PAAS", "uom": "Per User", "defaultQty": 1, "otc": 0.0, "hrc": 2.0547945205479454, "mrc": 1500.0, "remarks": "", "intro": "This service delivers a fully managed DevOps platform that integrates source code management, automated build pipelines, and continuous testing to accelerate software delivery. Centralized artifact management, deployment automation, and governance features ensure consistent and secure release processes across development teams.", "bullets": []}, {"sr": 134, "category": "Value Added Services", "serviceName": "Storage based replication", "plan": "Storage-based replication (RPO/RTO)", "type": "PAAS", "uom": "Per GB", "defaultQty": 1, "otc": 0.0, "hrc": 0.0018904109589041095, "mrc": 1.38, "remarks": "", "intro": "Storage-based replication provides data replication at the storage array level, ensuring that data is copied from one storage location to another for disaster recovery and data availability site. This solution typically offers Recovery Point Objective (RPO) and Recovery Time Objective (RTO) guarantees, minimizing data loss and downtime in case of a failure.", "bullets": []}, {"sr": 135, "category": "Value Added Services", "serviceName": "Host based replication", "plan": "Host based replication (RPO/RTO)", "type": "PAAS", "uom": "Per Instance", "defaultQty": 1, "otc": 0.0, "hrc": 0.002917808219178082, "mrc": 2.13, "remarks": "", "intro": "Host-based replication involves replicating data from the host or server level to another location. This method enables greater flexibility by working independently of storage hardware. With defined RPO (how much data can be lost) and RTO (how long recovery takes), it ensures critical data is consistently mirrored to ensure business continuity.", "bullets": []}];
 /* ======================== STATE ======================== */
+/* An estimate holds up to 10 projects, each with its own list of lines. `state.cart` always means the ACTIVE project's list. */
+const MAX_PROJECTS = 10;
+const REGIONS = ['NGC - North - Delhi', 'NGC - West - Pune'];
+const projRegion = p => (p && REGIONS.includes(p.region)) ? p.region : REGIONS[0];
+let _uid = 0;
+const uid = () => 'pj' + (++_uid);
 const state = {
   activeCategory: CONFIG.CATEGORY_ORDER[0],
   search: '',
   term: 'monthly',
-  cart: [],
+  projects: [{ id: uid(), name: 'Project 1', region: REGIONS[0], cart: [] }],
+  activeId: null,
+  get cart() { return activeProj().cart; },
+  set cart(v) { activeProj().cart = v; },
   bundleSeq: 0,
   quoteMeta: { number: buildQuoteNumber(), date: new Date() },
 };
+
+state.activeId = state.projects[0].id;
+function activeProj() { return state.projects.find(p => p.id === state.activeId) || state.projects[0]; }
+const allLines = () => state.projects.flatMap(p => p.cart);
 
 /* ======================== UTIL ======================== */
 function money(n) {
@@ -1028,14 +1058,14 @@ function serviceIcon(name, cat) { return ICONS[SERVICE_ICON_KEYS[name]] || categ
 
 
 /* ======================== DERIVE ======================== */
-function getCategorySubtotals() {
+function getCategorySubtotals(cart) {
   const t = new Map();
-  state.cart.forEach(l => t.set(l.category, (t.get(l.category)||0) + l.qty*l.mrc));
+  (cart || state.cart).forEach(l => t.set(l.category, (t.get(l.category)||0) + l.qty*l.mrc));
   return t;
 }
 function getActiveTerm() { return CONFIG.TERM_OPTIONS.find(t => t.id === state.term) || CONFIG.TERM_OPTIONS[0]; }
 function getTotals() {
-  const subtotal = state.cart.reduce((s,l) => s + l.qty*l.mrc, 0);
+  const subtotal = allLines().reduce((s,l) => s + l.qty*l.mrc, 0);       // every project together
   const term = getActiveTerm();
   const discountAmt = subtotal * term.discount;
   const afterDiscount = subtotal - discountAmt;
@@ -1108,7 +1138,7 @@ function renderTabs() {
   // sheet a node is just a VM size). `category` re-files the chosen SKU under that category.
   window.buildVMConfiguratorCard = function(vmPlans, opts) {
     const cfg = Object.assign({ cardName: 'Virtual Machine', title: 'Virtual Machine',
-      desc: 'Pick vCPU and RAM. OS licence, root disk and security add-ons are bundled in for you.', unit: 'VM(s)', category: null }, opts || {});
+      desc: 'Pick vCPU and RAM. OS licence, root disk and security add-ons are bundled in for you.', unit: 'VM(s)', category: null, type: 'IAAS', lineName: null, sr: null }, opts || {});
     const card = document.createElement('div');
     // Uses the same .product-card shell as every other card (icon badge,
     // corner tint, shadow, hover lift, open/collapse behaviour) so it
@@ -1116,6 +1146,7 @@ function renderTabs() {
     // for the slider/chip content specific to this configurator.
     card.className = 'product-card vm-config-card';
     card.dataset.serviceName = cfg.cardName;
+    if (cfg.sr) card.dataset.sr = cfg.sr;
 
     let selVcpuIdx = 1;  // default: 4 vCPU
     let selRatioIdx = 1; // default: 4× RAM
@@ -1126,7 +1157,7 @@ function renderTabs() {
         <div class="pc-title-group">
           <div class="pc-name">${escapeHtml(cfg.title)}</div>
           <div class="pc-meta">
-            <span class="pc-type-tag">IAAS</span>
+            <span class="pc-type-tag">${escapeHtml(cfg.type)}</span>
             <span class="pc-uom-tag">Per Unit</span>
           </div>
         </div>
@@ -1296,7 +1327,7 @@ function renderTabs() {
       const vmCount = Math.max(1, parseInt(qtyInput.value) || 1);
       const { base } = currentMatch;
       // The estimate carries the exact SKU that was picked, with the VM count as its quantity.
-      const item = cfg.category ? { ...base, category: cfg.category } : base;
+      const item = cfg.category ? { ...base, category: cfg.category, ...(cfg.lineName ? { serviceName: cfg.lineName } : {}) } : base;
       const committed = addToCart(item, vmCount);
       if (committed) {
         addBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg> Added!';
@@ -1375,7 +1406,7 @@ function renderCatalog() {
 function renderCatalogInner() {
   const cat = state.activeCategory;
 
-  let items = CATALOG.filter(it => it.category === cat);
+  let items = CATALOG.filter(it => it.category === cat).map(planView);
   if (state.search) {
     const q = state.search.toLowerCase();
     items = items.filter(it => it.serviceName.toLowerCase().includes(q) || it.plan.toLowerCase().includes(q) || it.intro.toLowerCase().includes(q));
@@ -1409,7 +1440,7 @@ function renderCatalogInner() {
   const groups = groupByServiceName(
     items.filter(it => !isHiddenFromCatalog(it) && !(cat === 'Compute Services' && it.serviceName === 'Virtual Machine'))
   );
-  if (groups.size === 0 && cat !== 'Compute Services') {
+  if (groups.size === 0 && cat !== 'Compute Services' && cat !== 'Container Services') {
     grid.innerHTML = '<div class="no-results">No services match your search in this category.</div>';
     return;
   }
@@ -1488,7 +1519,7 @@ function renderCatalogInner() {
         <div class="pc-action">
           <div class="qty-group">
             <button class="qty-btn" data-role="qty-minus">−</button>
-            <input type="number" class="qty-input" data-role="qty" value="${p0.defaultQty||1}" min="1" step="1">
+            <input type="number" class="qty-input" data-role="qty" value="${p0.defaultQty||1}" min="${stepOf(p0)}" step="${stepOf(p0)}">
             <button class="qty-btn" data-role="qty-plus">+</button>
           </div>
           <span class="qty-uom" data-role="qty-uom">${escapeHtml(p0.uom)}</span>
@@ -1530,9 +1561,11 @@ function renderCatalogInner() {
       descEl.textContent = p.intro;
       bulletsEl.innerHTML = p.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('');
       bulletsEl.style.display = p.bullets.length ? 'block' : 'none';
-      if (p.remarks) { remarkEl.style.display='block'; remarkEl.textContent=p.remarks; }
+      if (p.remarks) { remarkEl.style.display='block'; remarkEl.textContent=remarkLabel(p.remarks); }
       else { remarkEl.style.display='none'; }
       qtyUomEl.textContent = p.uom;
+      const stp = stepOf(p);                                   // e.g. backup pack: GB in multiples of 100
+      if (String(qtyInput.step) !== String(stp)) { qtyInput.step = stp; qtyInput.min = stp; qtyInput.value = p.defaultQty || stp; }
 
       updateSel();
     }
@@ -1558,17 +1591,20 @@ function renderCatalogInner() {
     // Qty +/- buttons - stopPropagation to prevent bubbling to pc-header toggle
     qtyMinus.addEventListener('click', (e) => {
       e.stopPropagation();
-      qtyInput.value = Math.max(1, (parseInt(qtyInput.value,10)||1) - 1);
+      const stp = stepOf(currentPlan());
+      qtyInput.value = Math.max(stp, snapQty(qtyInput.value, stp) - stp);
       updateSel();
     });
     qtyPlus.addEventListener('click', (e) => {
       e.stopPropagation();
-      qtyInput.value = (parseInt(qtyInput.value,10)||1) + 1;
+      const stp = stepOf(currentPlan());
+      qtyInput.value = snapQty(qtyInput.value, stp) + stp;
       updateSel();
     });
     // Also stop qty input clicks from bubbling
     qtyInput.addEventListener('click', (e) => e.stopPropagation());
     qtyInput.addEventListener('input', updateSel);
+    qtyInput.addEventListener('change', () => { qtyInput.value = snapQty(qtyInput.value, stepOf(currentPlan())); updateSel(); });
 
     function flashAdded(btn, restoreHtml) {
       const original = btn.innerHTML;
@@ -1586,7 +1622,7 @@ function renderCatalogInner() {
     teaserBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       if (isSinglePlan) {
-        const qty = Math.max(1, parseInt(qtyInput.value,10)||1);
+        const qty = snapQty(qtyInput.value, stepOf(p0));
         if (addToCart(p0, qty)) {
           flashAdded(teaserBtn, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg> Added!');
         }
@@ -1609,7 +1645,7 @@ function renderCatalogInner() {
     addBtn.addEventListener('click', (e) => {
       e.stopPropagation(); // don't toggle card
       const p = currentPlan();
-      const qty = Math.max(1, parseInt(qtyInput.value,10)||1);
+      const qty = snapQty(qtyInput.value, stepOf(p));
       if (addToCart(p, qty)) {
         flashAdded(addBtn, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg> Added!');
       }
@@ -1618,14 +1654,17 @@ function renderCatalogInner() {
     grid.appendChild(card);
   });
 
-  // Container: nodes are chosen as VM sizes, then bundled with root volume, vulnerability assessment and AV
+  // Container: a node is a VM size, offered as a Master card and a Worker card. Each is bundled with root volume,
+  // vulnerability assessment and AV, and the Cluster Manager is added once for the cluster.
   if (cat === 'Container Services') {
     const vmPlans = CATALOG.filter(c => c.serviceName === 'Virtual Machine');
     if (vmPlans.length > 0) {
-      grid.appendChild(buildVMConfiguratorCard(vmPlans, {
-        cardName: 'Kubernetes Node', title: 'Kubernetes Node',
-        desc: 'Pick a node size. Root disk and security add-ons are bundled in for you.', unit: 'Node(s)', category: 'Container Services',
-      }));
+      [
+        { cardName: 'Kubernetes Master Node', title: 'Kubernetes Master Node', lineName: 'Kubernetes Master Node', sr: 40,
+          desc: 'Control-plane node. Pick a size. Root disk and security add-ons are bundled in, and the Cluster Manager is added for you.' },
+        { cardName: 'Kubernetes Worker Node', title: 'Kubernetes Worker Node', lineName: 'Kubernetes Worker Node', sr: 39,
+          desc: 'Runs your workloads. Pick a size. Root disk and security add-ons are bundled in, and the Cluster Manager is added for you.' },
+      ].forEach(o => grid.appendChild(buildVMConfiguratorCard(vmPlans, Object.assign({ unit: 'Node(s)', category: 'Container Services', type: 'PAAS' }, o))));
     }
   }
 }
@@ -1647,7 +1686,7 @@ function renderQuotePanel() {
       <ol class="qp-steps">
         <li><span><b>Pick a service</b>Use the category bar above, or press Ctrl K to search everything.</span></li>
         <li><span><b>Configure and add</b>Choose a size or plan and a quantity. Required extras such as the OS licence and root disk are added for you.</span></li>
-        <li><span><b>Review and download</b>Choose a billing term, then save the estimate as a PDF.</span></li>
+        <li><span><b>Review and download</b>Review the monthly total, then save the estimate as a PDF.</span></li>
       </ol>
       <div class="qp-quick"><span>Quick start</span>
         <button type="button" data-go="Compute Services">Compute</button><button type="button" data-go="Storage Services">Storage</button><button type="button" data-go="Database Services">Database</button><button type="button" data-go="Security Services">Security</button>
@@ -1668,7 +1707,7 @@ function renderQuotePanel() {
       const linesHtml = lines.map(line => {
         const isSized = !!line.size;                                            // root volume: pick the size per instance (same dropdown as the popup)
         const isLockedQty = !isSized && line.autoContribs && line.autoContribs.length > 0; // other bundle rows: calculated, locked
-        const isVMMain = !isSized && !isLockedQty && !line.auto && line.serviceName === 'Virtual Machine'; // VM picker lines: qty set only via the picker
+        const isVMMain = !isSized && !isLockedQty && !line.auto && (line.serviceName === 'Virtual Machine' || NODE_ROLES[line.serviceName]); // VM / node picker lines: qty set only via the picker
         const isBundleRow = isSized || isLockedQty;                             // mandatory with its main item: leaves only with it
         const lockTip = 'Quantity is auto-calculated from the linked item(s) - change their quantity to update this';
         const vmTip = 'VM quantity depends on the vCPU / RAM / count you picked. To change it, remove this VM and add it again from the picker.';
@@ -1682,7 +1721,7 @@ function renderQuotePanel() {
           ctl = `<span class="qp-qty-static" title="${escapeHtml(isVMMain ? vmTip : lockTip)}">${lockIcon}Qty ${line.qty}</span>
                  <span class="qp-unit">× ${money(line.mrc)}</span>`;
         } else {
-          ctl = `<div class="qp-stepper"><button type="button" data-role="cart-qty-dec" aria-label="Decrease quantity">−</button><input type="number" min="1" step="1" value="${line.qty}" data-role="cart-qty" aria-label="Quantity"><button type="button" data-role="cart-qty-inc" aria-label="Increase quantity">+</button></div>
+          ctl = `<div class="qp-stepper"><button type="button" data-role="cart-qty-dec" aria-label="Decrease quantity">−</button><input type="number" min="${stepOf(line)}" step="${stepOf(line)}" value="${line.qty}" data-role="cart-qty" aria-label="Quantity"><button type="button" data-role="cart-qty-inc" aria-label="Increase quantity">+</button></div>
                  <span class="qp-unit">× ${money(line.mrc)}</span>`;
         }
         return `
@@ -1698,11 +1737,18 @@ function renderQuotePanel() {
               : `<button class="qp-line-remove" data-role="cart-remove" title="Remove" aria-label="Remove ${escapeHtml(line.serviceName)}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`}
           </div>
           <div class="qp-line-ctl">${ctl}</div>
+          ${haCapable(line) ? `<div class="qp-ha${line.ha ? ' on' : ''}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 11l7-4M8.5 13l7 4"/></svg><span>High availability</span><select data-role="cart-ha" aria-label="Is high availability required for this database"><option value="0"${line.ha ? '' : ' selected'}>No</option><option value="1"${line.ha ? ' selected' : ''}>Yes (min. ${haMinOf(line)} VMs)</option></select></div>` : ''}
         </div>`;
       }).join('');
 
+      const gap = cat === 'Container Services' ? clusterGap() : null;
+      const warnHtml = gap ? `<div class="qp-warn" role="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <div><b>${gap === 'worker' ? 'Worker' : 'Master'} node missing</b>A Kubernetes cluster needs both a master and a worker node. <button type="button" data-role="k8s-add" data-node="${gap}">Add a ${gap} node</button></div>
+        </div>` : '';
       return `<div class="qp-cat">
         <div class="qp-cat-title"><span class="qp-cat-icon">${categoryIcon(cat)}</span>${escapeHtml(cat)}<span class="qp-cat-total">${money(subtotals.get(cat)||0)}</span></div>
+        ${warnHtml}
         ${linesHtml}
       </div>`;
     }).join('');
@@ -1713,6 +1759,28 @@ function renderQuotePanel() {
         state.cart = state.cart.filter(l => l.id !== id);
         recomputeAutoLines(); // drop/rescale any dependents that were tied to the removed line
         renderAll();
+      });
+    });
+    body.querySelectorAll('[data-role="k8s-add"]').forEach(b => {
+      b.addEventListener('click', () => {
+        const name = b.dataset.node === 'master' ? 'Kubernetes Master Node' : 'Kubernetes Worker Node';
+        const close = document.getElementById('qpClose');
+        if (document.getElementById('quotePanel').classList.contains('open') && close) close.click(); // drawer: reveal the catalog
+        state.activeCategory = 'Container Services'; state.search = '';
+        renderAll();
+        requestAnimationFrame(() => {
+          const card = document.querySelector(`.product-card[data-service-name="${name}"]`);
+          if (card) { openCardExclusive(card); card.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        });
+      });
+    });
+    body.querySelectorAll('[data-role="cart-ha"]').forEach(sel => {
+      sel.addEventListener('change', () => {
+        const line = state.cart.find(l => l.id === sel.closest('.qp-line').dataset.id); if (!line) return;
+        setHa(line, sel.value === '1');
+        recomputeAutoLines();
+        renderAll();
+        showToast(line.ha ? (line.haFrom != null ? `High availability on - VM count set to ${line.qty}` : `High availability on - your ${line.qty} VMs already meet the minimum of ${haMinOf(line)}`) : 'High availability off', 'add');
       });
     });
     body.querySelectorAll('[data-role="cart-size"]').forEach(sel => {
@@ -1726,7 +1794,8 @@ function renderQuotePanel() {
     const setQty = (id, v) => {
       const line = state.cart.find(l => l.id === id);
       if (!line) return;
-      line.qty = Math.max(1, parseInt(v, 10) || 1);
+      line.qty = line.step > 1 ? snapQty(v, line.step) : Math.max(1, parseInt(v, 10) || 1);
+      if (line.ha && line.qty < haMinOf(line)) { line.qty = haMinOf(line); showToast(`High availability needs at least ${line.qty} VMs. Switch it off to use fewer.`, 'err'); }
       recomputeAutoLines(); // rescale any dependents tied to this line's new quantity
       renderAll();
     };
@@ -1736,23 +1805,26 @@ function renderQuotePanel() {
     body.querySelectorAll('[data-role="cart-qty-dec"], [data-role="cart-qty-inc"]').forEach(b => {
       b.addEventListener('click', () => {
         const inp = b.parentElement.querySelector('input');
-        setQty(b.closest('.qp-line').dataset.id, (parseInt(inp.value, 10) || 1) + (b.dataset.role === 'cart-qty-inc' ? 1 : -1));
+        setQty(b.closest('.qp-line').dataset.id, (parseInt(inp.value, 10) || 1) + (b.dataset.role === 'cart-qty-inc' ? 1 : -1) * stepOf(state.cart.find(l => l.id === b.closest('.qp-line').dataset.id)));
       });
     });
   }
 
   const t = getTotals();
+  renderProjects();
+  const ps = document.getElementById('projSummary');
+  if (ps) {
+    ps.hidden = state.projects.length < 2;
+    ps.innerHTML = state.projects.length < 2 ? '' : state.projects.map(p => `<div class="ps-row${p.id === state.activeId ? ' on' : ''}"><span>${escapeHtml(p.name)}</span><b>${p.cart.length ? money(p.cart.reduce((a,l) => a + l.qty*l.mrc, 0)) : 'empty'}</b></div>`).join('');
+  }
   document.getElementById('sumSubtotal').textContent = money(t.subtotal);
-  document.getElementById('sumDiscountLabel').textContent = t.term.discount > 0 ? `Discount (${(t.term.discount*100)|0}%)` : 'Commitment discount';
-  document.getElementById('sumDiscount').textContent = t.discountAmt > 0 ? '−'+money(t.discountAmt) : money(0);
   document.getElementById('sumGst').textContent = money(t.gst);
   document.getElementById('sumGrand').textContent = money(t.grandTotal);
   document.getElementById('quoteItemCount').textContent = state.cart.length + (state.cart.length===1?' item':' items');
 
-  document.getElementById('sumDiscountRow').style.display = t.discountAmt > 0 ? '' : 'none';
-  document.getElementById('printBtn').disabled = state.cart.length === 0;
+  document.getElementById('printBtn').disabled = allLines().length === 0;
   document.getElementById('clearBtn').style.visibility = state.cart.length === 0 ? 'hidden' : 'visible';
-  document.getElementById('cartTotal').textContent = state.cart.length ? '· ' + money(t.grandTotal).replace('.00', '') : '';
+  document.getElementById('cartTotal').textContent = allLines().length ? '· ' + money(t.grandTotal).replace('.00', '') : '';
 
   // Hero summary: same numbers as the invoice, with a short count-up so changes are noticed
   const ht = document.getElementById('heroTotal');
@@ -1768,32 +1840,118 @@ function renderQuotePanel() {
     };
     requestAnimationFrame(step);
   }
-  document.getElementById('heroItems').textContent = state.cart.length ? state.cart.length + (state.cart.length === 1 ? ' line item' : ' line items') : 'No items yet';
-  document.getElementById('heroTerm').textContent = t.term.id === 'monthly' ? 'Monthly' : (t.term.id === 'year1' ? '1-year term' : '3-year term');
-  document.getElementById('heroPdf').disabled = state.cart.length === 0;
-
-  // Nudge toward a commitment term while the quote is on pay-as-you-go
-  const nudge = document.getElementById('termNudge');
-  const y1 = CONFIG.TERM_OPTIONS.find(o => o.id === 'year1');
-  if (state.cart.length && state.term === 'monthly' && y1) {
-    nudge.hidden = false;
-    nudge.innerHTML = 'Save <b>' + money(t.subtotal * y1.discount) + '</b> a month with a 1-year term <span aria-hidden="true">&rarr;</span>';
-  } else { nudge.hidden = true; }
+  const nAll = allLines().length;
+  document.getElementById('heroItems').textContent = nAll ? nAll + (nAll === 1 ? ' line item' : ' line items') : 'No items yet';
+  document.getElementById('heroTerm').textContent = 'Monthly';
+  document.getElementById('heroPdf').disabled = nAll === 0;
 }
 
-function syncTermSeg() {
-  document.querySelectorAll('#termSeg button').forEach(b => b.classList.toggle('active', b.dataset.term === state.term));
+/* ---------- projects ---------- */
+function renderProjects() {
+  const bar = document.getElementById('projBar'); if (!bar) return;
+  if (bar.contains(document.activeElement) && document.activeElement.id === 'pjRename') return;   // do not wipe a rename in progress
+  const act = activeProj(), many = state.projects.length > 1, max = state.projects.length >= MAX_PROJECTS;
+  bar.innerHTML = `<div class="pj-tabs">${state.projects.map(p => `<button type="button" class="pj-tab${p.id === act.id ? ' active' : ''}" data-pj="${p.id}" title="${escapeHtml(p.name)}"><span class="pj-name">${escapeHtml(p.name)}</span>${p.cart.length ? `<span class="pj-n">${p.cart.length}</span>` : ''}</button>`).join('')}<button type="button" class="pj-add" data-pj-add title="${max ? 'Maximum ' + MAX_PROJECTS + ' projects' : 'Add a project'}"${max ? ' disabled' : ''}>+ Project</button></div>
+    <div class="pj-actions"><span class="pj-cur" id="pjCur">Adding to <b>${escapeHtml(act.name)}</b></span><button type="button" data-pj-act="rename">Rename</button><button type="button" data-pj-act="dup">Duplicate</button>${many ? '<button type="button" data-pj-act="del">Delete</button>' : ''}</div>
+    <div class="pj-region"><label for="pjRegion">Region</label><select id="pjRegion" aria-label="Region of this project">${REGIONS.map(r => `<option value="${escapeHtml(r)}"${r === projRegion(act) ? ' selected' : ''}>${escapeHtml(r)}</option>`).join('')}</select></div>`;
 }
+const uniqueProjName = base => { let n = base, i = 2; while (state.projects.some(p => p.name === n)) n = `${base.slice(0, 34)} (${i++})`; return n; };
+function setActiveProject(id) {
+  if (!state.projects.some(p => p.id === id)) return;
+  state.activeId = id;
+  window.__qpIds = new Set(state.cart.map(l => l.id));      // switching is not "new lines"
+  renderAll();
+}
+function wireProjects() {
+  let delArm = null;
+  document.getElementById('projBar').addEventListener('change', e => {
+    if (e.target.id !== 'pjRegion' || !REGIONS.includes(e.target.value)) return;
+    activeProj().region = e.target.value; renderAll();
+    showToast(`Region of <b>${escapeHtml(activeProj().name)}</b> set to <b>${escapeHtml(e.target.value)}</b>`);
+  });
+  document.getElementById('projBar').addEventListener('click', e => {
+    const t = e.target.closest('[data-pj]'); if (t) { setActiveProject(t.dataset.pj); return; }
+    if (e.target.closest('[data-pj-add]')) {
+      if (state.projects.length >= MAX_PROJECTS) { showToast(`You can have up to ${MAX_PROJECTS} projects in one estimate`, 'err'); return; }
+      let n = state.projects.length + 1; while (state.projects.some(p => p.name === `Project ${n}`)) n++;
+      const p = { id: uid(), name: `Project ${n}`, region: REGIONS[0], cart: [] }; state.projects.push(p); state.activeId = p.id;
+      window.__qpIds = new Set(); renderAll(); showToast(`<b>${escapeHtml(p.name)}</b> created, new items are added to it`); return;
+    }
+    const a = e.target.closest('[data-pj-act]'); if (!a) return; const act = activeProj();
+    if (a.dataset.pjAct === 'rename') {
+      const cur = document.getElementById('pjCur'); cur.innerHTML = `<input id="pjRename" maxlength="40" value="${escapeHtml(act.name)}" aria-label="Project name">`;
+      const inp = document.getElementById('pjRename'); inp.focus(); inp.select(); let done = false;
+      const fin = ok => { if (done) return; done = true; const v = inp.value.trim(); if (ok && v && v !== act.name) act.name = uniqueProjName(v.slice(0, 40)); renderAll(); };
+      inp.addEventListener('keydown', k => { if (k.key === 'Enter') fin(true); else if (k.key === 'Escape') fin(false); });
+      inp.addEventListener('blur', () => fin(true)); return;
+    }
+    if (a.dataset.pjAct === 'dup') {
+      if (state.projects.length >= MAX_PROJECTS) { showToast(`You can have up to ${MAX_PROJECTS} projects in one estimate`, 'err'); return; }
+      const np = { id: uid(), name: uniqueProjName(`${act.name.slice(0, 31)} (copy)`), region: projRegion(act), cart: JSON.parse(JSON.stringify(act.cart)) };
+      state.projects.splice(state.projects.indexOf(act) + 1, 0, np); state.activeId = np.id;
+      window.__qpIds = new Set(state.cart.map(l => l.id)); renderAll();
+      showToast(`<b>${escapeHtml(np.name)}</b> created from ${escapeHtml(act.name)}`); return;
+    }
+    if (a.dataset.pjAct === 'del') {
+      if (act.cart.length && !delArm) { a.textContent = 'Confirm delete?'; a.classList.add('armed'); delArm = setTimeout(() => { delArm = null; renderProjects(); }, 3000); return; }
+      clearTimeout(delArm); delArm = null;
+      const i = state.projects.indexOf(act); state.projects.splice(i, 1); state.activeId = state.projects[Math.max(0, i - 1)].id;
+      window.__qpIds = new Set(state.cart.map(l => l.id)); renderAll();
+      showToast(`Project <b>${escapeHtml(act.name)}</b> deleted`, 'remove');
+    }
+  });
+}
+function addedToLabel() { return state.projects.length > 1 ? '<b>' + escapeHtml(activeProj().name) + '</b>' : 'quote'; }
 
-function renderCartCount() { document.getElementById('cartCount').textContent = state.cart.length; }
+function renderCartCount() { document.getElementById('cartCount').textContent = allLines().length; }
 
 /* Catalog items that are never sold as a card of their own:
    - License and Root Volume Disk are always added inside a bundle.
-   - Kubernetes Worker/Master Node SKUs: the Config sheet's Container block builds nodes from VM sizes
-     (plus the fixed Cluster Management line), so they are not offered. To bring them back, drop the last test. */
+   - Kubernetes Worker/Master Node SKUs: nodes are built from VM sizes in the Master / Worker cards.
+   - Cluster Management: added automatically (qty 1) with the first node of a cluster. */
+/* Pack plans sold per GB. The 100 GB backup pack is shown and quoted per GB (pack price / 100),
+   and its quantity moves in steps of 100 GB. The CATALOG itself is never edited. */
+function planView(it) {
+  if (it.serviceName === 'Backup' && /Backup Storage\s*-\s*100 GB/i.test(it.plan)) {
+    return { ...it, uom: 'Per GB', mrc: it.mrc / 100, hrc: it.hrc / 100, step: 100, defaultQty: 100 };
+  }
+  return it;
+}
+const stepOf = x => (x && x.step) || 1;
+const snapQty = (v, step) => Math.max(step, Math.ceil((parseInt(v, 10) || step) / step) * step);
+
+/* Display wording for catalogue remarks. The CATALOG itself is never edited. */
+function remarkLabel(r) { return /underway/i.test(r) ? 'Feasibility required' : r; }
+
+/* Kubernetes nodes are two cards (Master, Worker). Each is a VM size filed under its own service name. */
+const NODE_ROLES = { 'Kubernetes Master Node': 'master', 'Kubernetes Worker Node': 'worker' };
+const isNodeSample = it => it.serviceName === 'Kubernetes Cluster' && it.plan.includes('Node');
+/* Which of the two is missing from the quote ('worker' / 'master'), or null when both or neither are there */
+function clusterGap() {
+  const has = role => state.cart.some(l => !l.auto && l.category === 'Container Services' && NODE_ROLES[l.serviceName] === role);
+  const m = has('master'), w = has('worker');
+  return m === w ? null : (m ? 'worker' : 'master');
+}
+
 const isHiddenFromCatalog = it =>
   it.serviceName === 'License' || it.serviceName === 'Root Volume Disk' ||
-  (it.serviceName === 'Kubernetes Cluster' && it.plan.includes('Node'));
+  (it.serviceName === 'Kubernetes Cluster' && (it.plan.includes('Node') || it.plan.includes('Cluster Management')));
+
+/* ======================== HIGH AVAILABILITY (databases) ========================
+   Yes means at least 3 VMs of the same configuration (MS SQL: 2, Hadoop: 5). A count already above the
+   minimum is kept as it is, never reduced. The bundle rows follow the VM count. */
+const haCapable = it => !!it && !it.auto && it.category === 'Database Services';
+function haMinOf(it) {
+  if (/^MS SQL/i.test(it.serviceName)) return 2;
+  if (/Hadoop/i.test(it.serviceName)) return 5;
+  return 3;
+}
+const haAdNote = it => (/^MS SQL/i.test(it.serviceName) && /Enterprise/i.test(it.plan)) ? ' (+1 extra VM for the AD server, add it separately)' : '';
+function setHa(l, on) {
+  const mn = haMinOf(l);
+  if (on) { l.ha = true; if (l.qty < mn) { l.haFrom = l.qty; l.qty = mn; } }
+  else { delete l.ha; if (l.haFrom != null && l.qty === mn) l.qty = l.haFrom; delete l.haFrom; }
+}
 
 /* ======================== DEPENDENCY ENGINE ======================== */
 
@@ -1849,7 +2007,7 @@ function licenseHint(plan) {
 
 /* Which main items own a bundle */
 const isVM   = p => p.category === 'Compute Services' && p.serviceName === 'Virtual Machine';
-const isNode = p => p.category === 'Container Services' && p.serviceName === 'Virtual Machine';
+const isNode = p => p.category === 'Container Services' && !!NODE_ROLES[p.serviceName];
 const isDB   = p => p.category === 'Database Services';
 const isGPU  = p => p.category === 'Compute Services' && p.serviceName.includes('Accelerated Compute');
 
@@ -1886,13 +2044,21 @@ const perInstanceRule = (id, trigger, title, find) => ({
     return c ? [{ catalogItem: c, qty: instances, free: c.mrc === 0, hint: 'One per instance' }] : [];
   },
 });
+/* The Cluster Manager: one per cluster (a fixed quantity of 1, however many nodes), free, added with any node */
+const clusterRule = (id, trigger) => ({
+  id, trigger, title: 'Cluster manager', qtyKind: 'derived',
+  options: () => {
+    const c = CATALOG.find(c => c.serviceName === 'Kubernetes Cluster' && c.plan.includes('Cluster Management'));
+    return c ? [{ catalogItem: c, qty: 1, fixedQty: 1, free: c.mrc === 0, hint: 'One per cluster, added with your first node' }] : [];
+  },
+});
 const vulnRule = (id, trigger) => perInstanceRule(id, trigger, 'Vulnerability assessment', c => c.plan === 'Vulnerability Assessment per Instance');
 const avRule   = (id, trigger) => perInstanceRule(id, trigger, 'Server security (AV)', c => c.serviceName === 'Server Security AV');
 
 /* Rules are listed in the sheet's row order */
 const DEPENDENCY_RULES = [
   rootVolumeRule('vm-root', isVM),     osLicenseRule('vm-os', isVM, 'OS license'),     vulnRule('vm-va', isVM),     avRule('vm-av', isVM),
-  rootVolumeRule('node-root', isNode),                                                  vulnRule('node-va', isNode), avRule('node-av', isNode),
+  rootVolumeRule('node-root', isNode),                                                  vulnRule('node-va', isNode), avRule('node-av', isNode), clusterRule('node-cm', isNode),
   rootVolumeRule('db-root', isDB),     osLicenseRule('db-os', isDB, 'OS license'),     vulnRule('db-va', isDB),     avRule('db-av', isDB),
   osLicenseRule('gpu-os', isGPU, 'Choose an OS license'), // not in the sheet (SKUs still "underway"); keeps its existing licence step
 ];
@@ -1914,7 +2080,10 @@ function getDependencies(planItem, qty, ctx) {
 
 /* Show the bundle popup: every sub-item of the main item, all mandatory. Pick-one items
    (OS licence) are radios, the root volume size is a dropdown, everything else is shown as is. */
-function showDependencyModal(planItem, qty, ctx) {
+function showDependencyModal(planItem, qtyAsked, ctx, opts) {
+  opts = opts || {};
+  const haItem = haCapable(planItem), haOn = haItem && !!opts.ha, haMn = haMinOf(planItem);
+  const qty = haOn ? Math.max(qtyAsked, haMn) : qtyAsked;       // with HA the instance count is at least the minimum
   const { title, sections } = getDependencies(planItem, qty, ctx);
   if (sections.length === 0) return;
 
@@ -1929,6 +2098,13 @@ function showDependencyModal(planItem, qty, ctx) {
   const priceOf = (o, q) => o.free ? 'Free' : money(q * o.catalogItem.mrc) + '/mo';
 
   let html = '';
+  if (haItem) {
+    html += `<div class="dep-section-title">High availability (HA)</div><div class="dep-group choice" data-ha>
+      <div class="dep-hint">Is high availability required?</div>
+      <label class="dep-row${haOn ? '' : ' selected'}"><input type="radio" name="dep-ha" value="0"${haOn ? '' : ' checked'}><div class="dep-info"><div class="dep-name">No</div></div></label>
+      <label class="dep-row${haOn ? ' selected' : ''}"><input type="radio" name="dep-ha" value="1"${haOn ? ' checked' : ''}><div class="dep-info"><div class="dep-name">Yes - ${qtyAsked > haMn ? `keep your ${qtyAsked} VMs` : `${haMn} VMs of the same configuration`}${escapeHtml(haAdNote(planItem))}</div></div></label>
+    </div>`;
+  }
   sections.forEach((sec, si) => {
     if (sections.length > 1) html += `<div class="dep-section-title">${escapeHtml(sec.title)}</div>`;
     const isChoice = sec.options.length > 1;                         // a real pick-one
@@ -1952,6 +2128,19 @@ function showDependencyModal(planItem, qty, ctx) {
 
   const body = document.getElementById('depBody');
   body.innerHTML = html;
+
+  // Keep the user's earlier choices (OS licence, root disk size) when the popup is redrawn after the HA answer changes
+  if (opts.sel) {
+    Object.entries(opts.sel.radios || {}).forEach(([name, opt]) => { const r = body.querySelector(`input[name="${name}"][data-opt="${opt}"]`); if (r) r.checked = true; });
+    Object.entries(opts.sel.sizes || {}).forEach(([si, v]) => { const d = body.querySelector(`.dep-size[data-sec="${si}"]`); if (d) d.value = v; });
+    body.querySelectorAll('input[type="radio"]').forEach(r => r.closest('.dep-row').classList.toggle('selected', r.checked));
+  }
+  body.querySelectorAll('input[name="dep-ha"]').forEach(rb => rb.addEventListener('change', () => {
+    const sel = { radios: {}, sizes: {} };
+    body.querySelectorAll('input[type="radio"][name^="dep-sec-"]:checked').forEach(r => { sel.radios[r.name] = r.dataset.opt; });
+    body.querySelectorAll('.dep-size').forEach(d => { sel.sizes[d.dataset.sec] = d.value; });
+    showDependencyModal(planItem, qtyAsked, ctx, { ha: rb.value === '1', sel });
+  }));
 
   // Pick-one groups: highlight the chosen row
   body.querySelectorAll('input[type="radio"]').forEach(rb => {
@@ -1977,6 +2166,8 @@ function showDependencyModal(planItem, qty, ctx) {
   backdrop._sections = sections;
   backdrop._parentItem = planItem;
   backdrop._parentQty = qty;
+  backdrop._qtyAsked = qtyAsked;
+  backdrop._ha = haOn;
   backdrop.classList.add('show');
 }
 
@@ -2005,16 +2196,20 @@ function wireDependencyModal() {
         const size = Number(backdrop.querySelector(`.dep-size[data-sec="${si}"]`).value);
         return { catalogItem: opt.catalogItem, qty: size * opt.instances, size, instances: opt.instances };
       }
-      return { catalogItem: opt.catalogItem, qty: opt.qty };
+      return { catalogItem: opt.catalogItem, qty: opt.qty, fixedQty: opt.fixedQty };
     });
 
     // The main item is only committed now, at confirmation, never on the card's own button.
     commitBundle(parentItem, parentQty, picks);
+    if (backdrop._ha) {                                            // remember the answer on the line, and the count it replaced
+      const ln = state.cart.find(l => l.id === lineId(parentItem.category, parentItem.serviceName, parentItem.plan));
+      if (ln) { ln.ha = true; const mn = haMinOf(parentItem); if (backdrop._qtyAsked < mn && ln.qty === mn && ln.haFrom == null) ln.haFrom = backdrop._qtyAsked; }
+    }
 
     hideDependencyModal();
     renderQuotePanel();
     renderCartCount();
-    showToast(`<strong>${escapeHtml(parentItem.serviceName)}</strong> added to quote`, 'add');
+    showToast(`<strong>${escapeHtml(parentItem.serviceName)}</strong> added to ${addedToLabel()}`, 'add');
   });
 }
 
@@ -2034,12 +2229,13 @@ function linkContribution(existing, contrib) {
 
 /* Silent add - no dependency check (to avoid recursion). Used for the pooled sub-items of a bundle
    (OS licence, vulnerability assessment, AV): one row per plan, quantities add up across main items. */
-function addToCartSilent(planItem, qty, contrib) {
+function addToCartSilent(planItem, qty, contrib, fixedQty) {
   const id = lineId(planItem.category, planItem.serviceName, planItem.plan);
   const existing = state.cart.find(l => l.id === id);
   const tracked = linkContribution(existing, contrib);
   if (existing) {
     existing.auto = true;
+    if (fixedQty) existing.fixedQty = fixedQty;
     existing.autoContribs = existing.autoContribs || [];
     const idx = existing.autoContribs.findIndex(c => c.parentId === tracked.parentId);
     if (idx >= 0) existing.autoContribs[idx] = tracked;
@@ -2049,7 +2245,7 @@ function addToCartSilent(planItem, qty, contrib) {
     state.cart.push({
       id, category:planItem.category, serviceName:planItem.serviceName, plan:planItem.plan,
       uom:planItem.uom, qty, mrc:planItem.mrc, hrc:planItem.hrc,
-      auto: true, autoContribs: [tracked],
+      auto: true, autoContribs: [tracked], ...(fixedQty ? { fixedQty } : {}),
     });
   }
 }
@@ -2076,7 +2272,8 @@ function recomputeAutoLines() {
   state.cart.forEach(line => {
     if (line.autoContribs && line.autoContribs.length) {
       let total = 0;
-      line.autoContribs.forEach(c => { total += c.perUnit * (qtyById.get(c.parentId) || 0); });
+      if (line.fixedQty) total = line.autoContribs.some(c => (qtyById.get(c.parentId) || 0) > 0) ? line.fixedQty : 0;  // e.g. one Cluster Manager per cluster
+      else line.autoContribs.forEach(c => { total += c.perUnit * (qtyById.get(c.parentId) || 0); });
       // Ratios can be fractional (e.g. 1 AV seat per 16 base units). Strip float
       // noise first, then round up so a seat or licence is never under-counted.
       total = Math.round(total * 1e6) / 1e6;
@@ -2107,7 +2304,7 @@ function commitBundle(parentItem, parentQty, picks) {
     const item = { ...pk.catalogItem, category: parentItem.category };
     const contrib = { parentId, added: pk.qty, parentAdded: parentQty };
     if (pk.size) addSizedRow(item, pk.size, pk.instances, contrib);
-    else addToCartSilent(item, pk.qty, contrib);
+    else addToCartSilent(item, pk.qty, contrib, pk.fixedQty);
   });
   recomputeAutoLines();
 }
@@ -2118,7 +2315,7 @@ function commitToCart(planItem, qty) {
   const id = lineId(planItem.category, planItem.serviceName, planItem.plan);
   const existing = state.cart.find(l => l.id === id);
   if (existing) { existing.qty += qty; }
-  else { state.cart.push({ id, category:planItem.category, serviceName:planItem.serviceName, plan:planItem.plan, uom:planItem.uom, qty, mrc:planItem.mrc, hrc:planItem.hrc }); }
+  else { state.cart.push({ id, category:planItem.category, serviceName:planItem.serviceName, plan:planItem.plan, uom:planItem.uom, qty, mrc:planItem.mrc, hrc:planItem.hrc, ...(planItem.step > 1 ? { step: planItem.step } : {}) }); }
 }
 
 function addToCart(planItem, qty, ctx) {
@@ -2135,7 +2332,7 @@ function addToCart(planItem, qty, ctx) {
   commitToCart(planItem, qty);
   recomputeAutoLines(); // in case this item is already a parent of existing auto-lines
   renderQuotePanel(); renderCartCount();
-  showToast(`<strong>${escapeHtml(planItem.serviceName)}</strong> added to quote`, 'add');
+  showToast(`<strong>${escapeHtml(planItem.serviceName)}</strong> added to ${addedToLabel()}`, 'add');
   return true;
 }
 
@@ -2144,8 +2341,8 @@ function showToast(html, kind) {
   const stack = document.getElementById('toastStack');
   if (!stack) return;
   const toast = document.createElement('div');
-  toast.className = 'toast' + (kind === 'remove' ? ' toast-remove' : '');
-  const icon = kind === 'remove' ? '✕' : '✓';
+  toast.className = 'toast' + (kind === 'remove' || kind === 'err' ? ' toast-remove' : '');
+  const icon = kind === 'remove' || kind === 'err' ? '✕' : '✓';
   toast.innerHTML = `<div class="toast-icon">${icon}</div><div class="toast-text">${html}</div>`;
   stack.appendChild(toast);
   setTimeout(() => {
@@ -2180,7 +2377,7 @@ function renderPaletteResults(query) {
   // License and Root Volume Disk are auto-bundled via the dependency engine
   // when a VM/Accelerated Compute instance is added - they're never meant
   // to be found and added independently, so keep them out of search too.
-  let items = CATALOG.filter(it => !isHiddenFromCatalog(it));
+  let items = CATALOG.filter(it => !isHiddenFromCatalog(it) || isNodeSample(it)).map(planView);
   if (q) {
     // Rank: names that START with the search first, then names that contain it later on,
     // then plan text, then the description (and category) last. Ties keep catalogue order.
@@ -2351,31 +2548,19 @@ function wireControls() {
   window.addEventListener('scroll', queueFit, { passive: true });
   window.addEventListener('resize', queueFit);
   window.addEventListener('load', queueFit);
-  document.getElementById('termSeg').addEventListener('click', e => {
-    const b = e.target.closest('button[data-term]');
-    if (!b) return;
-    state.term = b.dataset.term;
-    syncTermSeg();
-    renderQuotePanel();
-  });
-  document.getElementById('termNudge').addEventListener('click', () => {
-    state.term = 'year1';
-    syncTermSeg();
-    renderQuotePanel();
-  });
   document.getElementById('qpClose').addEventListener('click', () => {
     document.getElementById('quotePanel').classList.remove('open');
     document.getElementById('overlay').classList.remove('show');
   });
   document.getElementById('clearBtn').addEventListener('click', () => {
     if (state.cart.length===0) return;
-    if (confirm('Clear all items from your quote?')) {
+    if (confirm(state.projects.length > 1 ? `Clear all items from ${activeProj().name}?` : 'Clear all items from your quote?')) {
       state.cart = [];
       renderAll();
-      showToast('Quote cleared', 'remove');
+      showToast(state.projects.length > 1 ? `<b>${escapeHtml(activeProj().name)}</b> cleared` : 'Quote cleared', 'remove');
     }
   });
-  const doPrint = () => { if (state.cart.length === 0) return; buildPrintView(); window.print(); };
+  const doPrint = () => { if (allLines().length === 0) return; buildPrintView(); window.print(); };
   document.getElementById('printBtn').addEventListener('click', doPrint);
   document.getElementById('heroPdf').addEventListener('click', doPrint);
   document.getElementById('cartToggle').addEventListener('click', () => {
@@ -2419,40 +2604,45 @@ function buildPrintView() {
   const stamp = `${pad(now.getDate())}-${pad(now.getMonth() + 1)}-${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
   const COLS = 10;
 
-  const byCat = new Map();
-  state.cart.forEach(l => { if (!byCat.has(l.category)) byCat.set(l.category, []); byCat.get(l.category).push(l); });
-  const orderedCats = CONFIG.CATEGORY_ORDER.filter(c => byCat.has(c));
-
-  // One block per service category: SR NO and SERVICE CATEGORY span that category's rows.
+  // One block per project (only when there are several), then one block per service category:
+  // SR NO and SERVICE CATEGORY span that category's rows.
   let rows = '';
-  if (orderedCats.length === 0) {
+  const parts = state.projects.filter(p => p.cart.length);
+  const multi = parts.length > 1;
+  if (parts.length === 0) {
     rows = `<tr><td class="empty" colspan="${COLS}">No services selected.</td></tr>`;
   }
-  const catSubtotals = getCategorySubtotals(); // same figures as the on-screen quote panel
-  orderedCats.forEach((cat, ci) => {
-    const lines = byCat.get(cat);
-    const span = lines.length + 1; // the category's lines plus its subtotal row
-    lines.forEach((l, li) => {
-      rows += '<tr>';
-      if (li === 0) {
-        rows += `<td class="c" rowspan="${span}">${ci + 1}</td><td rowspan="${span}">${escapeHtml(cat)}</td>`;
-      }
-      rows += `<td>${clean(l.serviceName)}</td>`
-            + `<td>${clean(l.plan)}</td>`
-            + `<td class="c">${l.qty}</td>`
-            + `<td class="c">${clean(l.uom)}</td>`
-            + `<td class="c">0.00</td>`                    // OTC: the quote prices everything as recurring, so nothing is charged one-time
-            + `<td class="c">${num(l.mrc)}</td>`
-            + `<td class="c">${rate(l.hrc)}</td>`
-            + `<td class="c">${num(l.qty * l.mrc)}</td>`
-            + '</tr>';
+  parts.forEach(p => {
+    const byCat = new Map();
+    p.cart.forEach(l => { if (!byCat.has(l.category)) byCat.set(l.category, []); byCat.get(l.category).push(l); });
+    const orderedCats = CONFIG.CATEGORY_ORDER.filter(c => byCat.has(c));
+    const catSubtotals = getCategorySubtotals(p.cart); // same figures as the on-screen quote panel
+    if (multi) rows += `<tr class="est-proj"><td colspan="${COLS}">Project: ${clean(p.name)} &middot; Region: ${clean(projRegion(p))}</td></tr>`;
+    orderedCats.forEach((cat, ci) => {
+      const lines = byCat.get(cat);
+      const span = lines.length + 1; // the category's lines plus its subtotal row
+      lines.forEach((l, li) => {
+        rows += '<tr>';
+        if (li === 0) {
+          rows += `<td class="c" rowspan="${span}">${ci + 1}</td><td rowspan="${span}">${escapeHtml(cat)}</td>`;
+        }
+        rows += `<td>${clean(l.serviceName)}</td>`
+              + `<td>${clean(l.plan)}${l.ha ? `<div class="est-note">High availability: Yes - ${l.qty} VMs of the same configuration</div>` : ''}</td>`
+              + `<td class="c">${l.qty}</td>`
+              + `<td class="c">${clean(l.uom)}</td>`
+              + `<td class="c">0.00</td>`                    // OTC: the quote prices everything as recurring, so nothing is charged one-time
+              + `<td class="c">${num(l.mrc)}</td>`
+              + `<td class="c">${rate(l.hrc)}</td>`
+              + `<td class="c">${num(l.qty * l.mrc)}</td>`
+              + '</tr>';
+      });
+      // Category subtotal: before GST, which applies once to the whole quote below.
+      rows += `<tr class="est-cat-sub"><td class="lbl" colspan="${COLS - 3}">${escapeHtml(cat)} Subtotal (INR)</td><td class="val">${num(catSubtotals.get(cat) || 0)}</td></tr>`;
     });
-    // Category subtotal: before commitment discount and GST, which apply once to the whole quote below.
-    rows += `<tr class="est-cat-sub"><td class="lbl" colspan="${COLS - 3}">${escapeHtml(cat)} Subtotal (INR)</td><td class="val">${num(catSubtotals.get(cat) || 0)}</td></tr>`;
+    if (multi) rows += `<tr class="est-sum"><td class="lbl" colspan="${COLS - 1}">${clean(p.name)} Subtotal (INR)</td><td class="val">${num(p.cart.reduce((a, l) => a + l.qty * l.mrc, 0))}</td></tr>`;
   });
 
   const sumRow = (label, value) => `<tr class="est-sum"><td class="lbl" colspan="${COLS - 1}">${label}</td><td class="val">${value}</td></tr>`;
-  const discLabel = t.term.discount > 0 ? `Commitment discount (${escapeHtml(t.term.label)})` : 'Commitment discount';
   const logo = document.querySelector('.brand-logo-full');
   const logoHtml = logo && logo.src ? `<img class="est-logo" src="${logo.src}" alt="National Cloud">` : '';
 
@@ -2464,7 +2654,7 @@ function buildPrintView() {
         <td class="est-h-meta">
           <div class="est-date">Date: ${stamp}</div>
           <div class="est-sub">Quote No: ${escapeHtml(state.quoteMeta.number)}</div>
-          <div class="est-sub">Term: ${escapeHtml(t.term.label)}</div>
+          ${multi || !parts.length ? '' : `<div class="est-sub">Region: ${escapeHtml(projRegion(parts[0]))}</div>`}
         </td>
       </tr></table>
       <table class="est-table">
@@ -2483,7 +2673,6 @@ function buildPrintView() {
         <tbody>
           ${rows}
           ${sumRow('Subtotal (INR)', num(t.subtotal))}
-          ${sumRow(discLabel, t.discountAmt > 0 ? '-' + num(t.discountAmt) : num(0))}
           ${sumRow(`GST (${Math.round(CONFIG.GST_RATE * 100)}%)`, num(t.gst))}
           <tr class="est-grand"><td class="lbl" colspan="${COLS - 1}">Grand Total (INR)</td><td class="val">${num(t.grandTotal)}</td></tr>
         </tbody>
@@ -2496,13 +2685,8 @@ function init() {
   document.getElementById('invMeta').textContent = state.quoteMeta.number + ' · ' + state.quoteMeta.date.toLocaleDateString('en-IN',{year:'numeric',month:'short',day:'numeric'});
   document.getElementById('quoteNumber').textContent = state.quoteMeta.number;
   document.getElementById('quoteDate').textContent = state.quoteMeta.date.toLocaleDateString('en-IN',{year:'numeric',month:'short',day:'numeric'});
-  const TERM_SHORT = { monthly: ['Monthly', ''], year1: ['1 Year', '10% off'], year3: ['3 Years', '20% off'] };
-  document.getElementById('termSeg').innerHTML = CONFIG.TERM_OPTIONS.map(t => {
-    const sh = TERM_SHORT[t.id] || [t.label, ''];
-    return `<button type="button" data-term="${t.id}">${escapeHtml(sh[0])}<small>${escapeHtml(sh[1])}</small></button>`;
-  }).join('');
-  syncTermSeg();
   wireControls();
+  wireProjects();
   wirePaletteInput();
   renderAll();
   fitQuotePanel();
