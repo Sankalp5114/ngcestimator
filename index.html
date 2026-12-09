@@ -773,6 +773,18 @@ label.dep-row{ cursor:pointer; }
 .qp-ha select{ font:inherit; font-size:10.5px; font-weight:600; color:var(--text-sub, #44506b); background:#fff; border:1px solid var(--line); border-radius:6px; padding:2px 20px 2px 6px; cursor:pointer; }
 .qp-ha.on select{ border-color:var(--brand); color:var(--brand-2); background:var(--brand-50); }
 .dep-hint{ font-size:12px; color:var(--text-dim); margin:0 0 6px; }
+
+/* Plan dropdown that always opens downwards */
+.plan-select-wrap.ps-custom .plan-select{ position:absolute; inset:0; opacity:0; pointer-events:none; }
+.ps-btn{ width:100%; text-align:left; background:var(--panel); border:1.5px solid var(--line); border-radius:12px; padding:12px 36px 12px 14px; font:inherit; font-size:13px; font-weight:600; color:var(--text); cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ps-btn:hover{ border-color:#9CC6E4; }
+.ps-btn:focus-visible,.ps-btn[aria-expanded="true"]{ outline:none; border-color:var(--brand); box-shadow:0 0 0 3px rgba(37,132,198,.15); }
+.ps-list{ position:absolute; z-index:30; left:0; right:0; top:calc(100% + 4px); max-height:280px; overflow-y:auto; background:#fff; border:1px solid var(--brand-100); border-radius:12px; box-shadow:0 18px 36px -14px rgba(15,78,126,.4); padding:4px; }
+.ps-list[hidden]{ display:none; }
+.product-card.ps-open{ z-index:40; }
+.ps-opt{ display:block; width:100%; text-align:left; background:none; border:0; border-radius:8px; padding:9px 11px; font:inherit; font-size:13px; font-weight:600; color:var(--text); cursor:pointer; }
+.ps-opt:hover{ background:var(--brand-50); color:var(--brand-2); }
+.ps-opt.on{ background:var(--brand); color:#fff; }
 </style>
 
 </head>
@@ -1608,6 +1620,35 @@ function renderCatalogInner() {
       const sel = card.querySelector('[data-role="plan-select"]');
       sel.addEventListener('change', () => { selectedIdx = parseInt(sel.value, 10); refreshBody(); });
       sel.addEventListener('click', (e) => e.stopPropagation());
+      // The browser decides which way a native dropdown opens (often upwards near the bottom of the screen),
+      // so the visible control is our own list, which always opens downwards. The <select> stays as the source of truth.
+      const wrap = sel.closest('.plan-select-wrap');
+      wrap.classList.add('ps-custom');
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ps-btn'; btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
+      const list = document.createElement('div'); list.className = 'ps-list'; list.setAttribute('role', 'listbox'); list.hidden = true;
+      list.innerHTML = [...sel.options].map(o => `<button type="button" role="option" class="ps-opt" data-v="${o.value}">${o.innerHTML}</button>`).join('');
+      wrap.appendChild(btn); wrap.appendChild(list);
+      const sync = () => {
+        btn.textContent = sel.options[sel.selectedIndex].textContent;
+        list.querySelectorAll('.ps-opt').forEach(o => { const on = o.dataset.v === sel.value; o.classList.toggle('on', on); o.setAttribute('aria-selected', on); });
+      };
+      const close = () => { card.classList.remove('ps-open'); list.hidden = true; btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('click', outside, true); };
+      const outside = (e) => { if (!wrap.contains(e.target)) close(); };
+      const open = () => {
+        card.classList.add('ps-open'); list.hidden = false; btn.setAttribute('aria-expanded', 'true');
+        document.addEventListener('click', outside, true);
+        const on = list.querySelector('.ps-opt.on'); if (on) list.scrollTop = Math.max(0, on.offsetTop - 40);
+        const r = list.getBoundingClientRect(); if (r.bottom > window.innerHeight - 8) window.scrollBy({ top: r.bottom - window.innerHeight + 16, behavior: 'smooth' });
+      };
+      btn.addEventListener('click', (e) => { e.stopPropagation(); list.hidden ? open() : close(); });
+      list.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const o = e.target.closest('.ps-opt'); if (!o) return;
+        sel.value = o.dataset.v; sel.dispatchEvent(new Event('change')); close(); btn.focus();
+      });
+      wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !list.hidden) { e.stopPropagation(); close(); btn.focus(); } });
+      sel.addEventListener('change', sync);
+      sync();
     }
 
     // Qty +/- buttons - stopPropagation to prevent bubbling to pc-header toggle
