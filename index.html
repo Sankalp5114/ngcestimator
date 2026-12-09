@@ -974,7 +974,7 @@ const state = {
   get cart() { return activeProj().cart; },
   set cart(v) { activeProj().cart = v; },
   bundleSeq: 0,
-  quoteMeta: { number: buildQuoteNumber(), date: new Date() },
+  quoteMeta: { get number() { return curNo().number; }, date: new Date() },
 };
 
 state.activeId = state.projects[0].id;
@@ -986,6 +986,28 @@ function money(n) {
   const v = Math.round((n + Number.EPSILON) * 100) / 100;
   return CONFIG.CURRENCY_PREFIX + v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
+/* Estimate number, e.g. NGC-E-09122026-143115-04827: DDMMYYYY - HHMMSS - 5 random digits (secure random), made in the browser.
+   One number per estimate per browser session: a PDF of the same, unchanged estimate keeps it. Once a PDF has been made,
+   changing items or regions (or opening a new session) gives the next estimate a fresh number. */
+function newEstimateNo(n) {
+  const p2 = x => String(x).padStart(2, '0');
+  const r = new Uint32Array(1);
+  (window.crypto || { getRandomValues: a => { a[0] = Math.random() * 4294967295; } }).getRandomValues(r);
+  return `NGC-E-${p2(n.getDate())}${p2(n.getMonth() + 1)}${n.getFullYear()}-${p2(n.getHours())}${p2(n.getMinutes())}${p2(n.getSeconds())}-${String(r[0] % 100000).padStart(5, '0')}`;
+}
+const EST_SESS_KEY = 'ngc-est-number';
+const estFp = () => JSON.stringify(state.projects.map(p => [p.region, p.cart]));
+let _estNo = null;
+function curNo() {
+  let r = _estNo;
+  try { r = JSON.parse(sessionStorage.getItem(EST_SESS_KEY)) || r; } catch (e) {}
+  if (!r || (r.exported && r.fp !== estFp())) { r = { number: newEstimateNo(new Date()), exported: false }; }
+  if (!r.exported) r.fp = estFp();
+  _estNo = r;
+  try { sessionStorage.setItem(EST_SESS_KEY, JSON.stringify(r)); } catch (e) {}
+  return r;
+}
+function markEstimateIssued() { const r = curNo(); r.exported = true; r.fp = estFp(); try { sessionStorage.setItem(EST_SESS_KEY, JSON.stringify(r)); } catch (e) {} }
 function buildQuoteNumber() {
   const d = new Date();
   const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0');
@@ -1074,7 +1096,7 @@ function getTotals() {
 }
 
 /* ======================== RENDER ======================== */
-function renderAll() { renderTabs(); renderCatalog(); renderQuotePanel(); renderCartCount(); }
+function renderAll() { renderTabs(); renderCatalog(); renderQuotePanel(); renderCartCount(); showEstimateNo(); }
 
 function renderTabs() {
   const el = document.getElementById('catTabs');
@@ -2560,7 +2582,7 @@ function wireControls() {
       showToast(state.projects.length > 1 ? `<b>${escapeHtml(activeProj().name)}</b> cleared` : 'Quote cleared', 'remove');
     }
   });
-  const doPrint = () => { if (allLines().length === 0) return; buildPrintView(); window.print(); };
+  const doPrint = () => { if (allLines().length === 0) return; markEstimateIssued(); buildPrintView(); window.print(); };
   document.getElementById('printBtn').addEventListener('click', doPrint);
   document.getElementById('heroPdf').addEventListener('click', doPrint);
   document.getElementById('cartToggle').addEventListener('click', () => {
@@ -2681,10 +2703,13 @@ function buildPrintView() {
 }
 
 /* ======================== INIT ======================== */
+function showEstimateNo() {
+  const n = state.quoteMeta.number, d = state.quoteMeta.date.toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' });
+  document.getElementById('invMeta').textContent = n + ' · ' + d;
+  document.getElementById('quoteNumber').textContent = n;
+  document.getElementById('quoteDate').textContent = d;
+}
 function init() {
-  document.getElementById('invMeta').textContent = state.quoteMeta.number + ' · ' + state.quoteMeta.date.toLocaleDateString('en-IN',{year:'numeric',month:'short',day:'numeric'});
-  document.getElementById('quoteNumber').textContent = state.quoteMeta.number;
-  document.getElementById('quoteDate').textContent = state.quoteMeta.date.toLocaleDateString('en-IN',{year:'numeric',month:'short',day:'numeric'});
   wireControls();
   wireProjects();
   wirePaletteInput();
