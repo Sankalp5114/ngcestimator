@@ -785,6 +785,51 @@ label.dep-row{ cursor:pointer; }
 .ps-opt{ display:block; width:100%; text-align:left; background:none; border:0; border-radius:8px; padding:9px 11px; font:inherit; font-size:13px; font-weight:600; color:var(--text); cursor:pointer; }
 .ps-opt:hover{ background:var(--brand-50); color:var(--brand-2); }
 .ps-opt.on{ background:var(--brand); color:#fff; }
+
+/* AWS Mumbai reference section */
+.product-grid[hidden], .aws-view[hidden]{ display:none; }
+.cat-tab.aws-tab .cat-tab-icon{ color:var(--amber); }
+.cat-tab.aws-tab.active .cat-tab-icon{ color:#fff; }
+.aws-bar{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+.aws-meta{ display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12px; color:var(--text-dim); }
+.aws-meta b{ color:var(--text); font-size:13px; }
+.aws-btns{ display:flex; gap:8px; }
+.aws-btn{ font:inherit; font-size:12px; font-weight:700; padding:7px 14px; border-radius:10px; border:1px solid var(--line); background:#fff; color:var(--brand-2); cursor:pointer; }
+.aws-btn:hover:not(:disabled){ border-color:var(--brand); background:var(--brand-50); }
+.aws-btn:disabled{ opacity:.45; cursor:not-allowed; }
+.aws-btn.primary{ background:var(--brand); border-color:var(--brand); color:#fff; padding:10px 20px; }
+.aws-btn.primary:hover{ background:var(--brand-2); }
+.aws-filters{ display:flex; flex-wrap:wrap; gap:10px; padding:12px; border:1px solid var(--line); border-radius:14px; background:#fff; }
+.aws-filters label{ display:flex; flex-direction:column; gap:4px; font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--text-faint); min-width:130px; }
+.aws-filters label.grow{ flex:1 1 220px; } .aws-filters label.rate{ min-width:100px; max-width:120px; }
+.aws-filters select,.aws-filters input{ font:inherit; font-size:13px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--text); padding:8px 10px; border:1.5px solid var(--line); border-radius:10px; background:#fff; min-width:0; max-width:100%; }
+.aws-filters select:focus,.aws-filters input:focus{ outline:none; border-color:var(--brand); box-shadow:0 0 0 3px rgba(37,132,198,.15); }
+.aws-note{ margin:8px 2px 12px; font-size:11.5px; color:var(--text-faint); }
+.aws-table-wrap{ border:1px solid var(--line); border-radius:14px; background:#fff; overflow:auto; }
+.aws-table{ width:100%; border-collapse:collapse; font-size:12.5px; }
+.aws-table th{ position:sticky; top:0; text-align:left; padding:9px 12px; background:var(--panel-2); color:var(--text-sub); font-size:11px; letter-spacing:.04em; text-transform:uppercase; border-bottom:1px solid var(--line); white-space:nowrap; }
+.aws-table td{ padding:9px 12px; border-bottom:1px solid var(--line-soft); vertical-align:top; color:var(--text); }
+.aws-table tr:last-child td{ border-bottom:0; } .aws-table tbody tr:hover td{ background:var(--brand-50); }
+.aws-table .r{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; font-weight:700; }
+.aws-table td.svc{ font-weight:700; min-width:150px; } .aws-fam{ font-weight:500; font-size:11px; color:var(--text-faint); }
+.aws-table td.det{ color:var(--text-dim); min-width:140px; } .aws-tier{ font-size:11px; color:var(--text-faint); margin-top:2px; }
+.aws-none{ text-align:center; color:var(--text-faint); padding:28px !important; }
+.aws-pager{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:12px; font-size:12px; color:var(--text-dim); }
+.aws-pager span:last-child{ display:flex; gap:8px; }
+.aws-empty{ max-width:640px; margin:30px auto; padding:30px; text-align:center; background:#fff; border:1px dashed var(--brand-100); border-radius:18px; }
+.aws-empty-ic{ width:56px; height:56px; margin:0 auto 12px; border-radius:16px; display:grid; place-items:center; background:var(--brand-50); color:var(--brand); }
+.aws-empty-ic svg{ width:28px; height:28px; }
+.aws-empty h2{ margin:0 0 8px; font-size:18px; } .aws-empty p{ margin:0 0 12px; color:var(--text-dim); font-size:13px; line-height:1.55; }
+.aws-empty ol{ text-align:left; display:inline-block; margin:0 0 16px; padding-left:20px; font-size:13px; color:var(--text-sub); line-height:1.7; }
+.aws-small{ font-size:12px !important; color:var(--text-faint) !important; }
+.aws-prog{ height:10px; border-radius:99px; background:var(--panel-2); overflow:hidden; margin:6px 0 10px; }
+.aws-prog-bar{ height:100%; background:var(--brand); border-radius:99px; transition:width .4s; }
+.aws-pill{ display:inline-block; padding:2px 8px; border-radius:99px; background:var(--panel-2); color:var(--text-sub); font-size:11px; font-weight:700; white-space:nowrap; }
+.aws-pill.rsv{ background:var(--brand-50); color:var(--brand-2); }
+.aws-live{ color:var(--amber); font-weight:700; }
+.aws-table-wrap.busy{ opacity:.55; transition:opacity .15s; }
+.aws-filters label[hidden]{ display:none; }
+.aws-empty code{ background:var(--panel-2); padding:2px 6px; border-radius:6px; font-size:12px; }
 </style>
 
 </head>
@@ -847,6 +892,7 @@ label.dep-row{ cursor:pointer; }
       <span class="page-count" id="catItemCount"></span>
     </div>
     <div class="product-grid" id="productGrid"></div>
+    <section class="aws-view" id="awsView" hidden></section>
 
     <!-- ===== TERMS & CONDITIONS ===== -->
     <section class="tc-section">
@@ -1125,7 +1171,7 @@ function renderTabs() {
     return `<button class="cat-tab ${cat===state.activeCategory?'active':''}" data-cat="${escapeHtml(cat)}" title="${escapeHtml(cat)}${n ? ` - ${n} in your quote` : ''}">
       <span class="cat-tab-icon">${icon}</span><span class="cat-tab-name">${escapeHtml(short)}</span>${n ? `<span class="tab-count">${n}</span>` : ''}
     </button>`;
-  }).join('');
+  }).join('') + awsTabHtml();
   el.scrollLeft = keepScroll;
   el.querySelectorAll('.cat-tab').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1422,6 +1468,18 @@ function openCardExclusive(card) {
 }
 
 function renderCatalog() {
+  const isAws = state.activeCategory === AWS_TAB;
+  document.getElementById('awsView').hidden = !isAws;
+  document.getElementById('productGrid').hidden = isAws;
+  if (isAws) {
+    window.__lastCat = AWS_TAB;
+    document.getElementById('catTitle').textContent = 'AWS Mumbai';
+    document.getElementById('catIcon').innerHTML = ICONS.cloud;
+    document.getElementById('catBlurb').textContent = 'Reference prices for AWS services in Asia Pacific (Mumbai). For comparison only, nothing here is added to your quote.';
+    document.getElementById('catItemCount').textContent = aws.data ? aws.data.rows.length.toLocaleString('en-IN') + ' prices' : 'No data loaded';
+    renderAws();
+    return;
+  }
   renderCatalogInner();
   const grid = document.getElementById('productGrid');
   const changed = window.__lastCat !== state.activeCategory;
@@ -2743,6 +2801,205 @@ function buildPrintView() {
     </div>`;
 }
 
+/* ======================== AWS MUMBAI REFERENCE PRICES ========================
+   A display-only section. Prices come live from aws_price_server.py (the backend), which keeps every Mumbai (ap-south-1)
+   On-Demand and Reserved price of every AWS service in a database and refreshes it by itself. Nothing is uploaded or
+   fetched by the visitor, and nothing here touches the quote.
+   The page and the server share one address by default. To host this page elsewhere, set AWS_API_BASE below to the
+   server's address, for example 'https://prices.example.com'. */
+const AWS_API_BASE = (location.protocol === 'file:') ? 'http://localhost:8080' : '';
+const AWS_TAB = 'AWS Mumbai';
+const AWS_PAGE = 100;
+const aws = {
+  started: false, status: null, err: '', poll: null, svcs: [], fams: [], res: null, loading: false, seq: 0, shell: false, ctl: null,
+  f: { svc: '', family: '', term: '', lease: '', purchase: '', cls: '', q: '', sort: '' }, page: 0,
+  rate: (() => { try { return parseFloat(localStorage.getItem('ngc-aws-rate')) || 85; } catch (e) { return 85; } })()
+};
+
+function awsTabHtml() {
+  const on = state.activeCategory === AWS_TAB;
+  return `<button class="cat-tab aws-tab ${on ? 'active' : ''}" data-cat="${AWS_TAB}" title="AWS reference prices for the Mumbai region">
+      <span class="cat-tab-icon">${ICONS.cloud}</span><span class="cat-tab-name">AWS Mumbai</span></button>`;
+}
+async function awsApi(path, signal) {
+  const r = await fetch(AWS_API_BASE + path, { signal, cache: 'no-store' });
+  let j = null; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) { const err = new Error((j && j.error) || ('Server answered ' + r.status)); err.http = r.status; throw err; }
+  return j;
+}
+function awsFmt(v, cur) {
+  if (v === 0) return cur + '0';
+  const digits = v >= 1 ? 2 : (v >= 0.01 ? 4 : 6);
+  return cur + v.toLocaleString(cur === '₹' ? 'en-IN' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: digits });
+}
+function awsTermLabel(r) {
+  if (r.term !== 'Reserved') return 'On-Demand';
+  const lease = r.lease === '3yr' ? '3 yr' : r.lease === '1yr' ? '1 yr' : r.lease;
+  const cls = r.class ? r.class.charAt(0).toUpperCase() + r.class.slice(1) : '';
+  return ['Reserved', lease, r.purchase, cls].filter(Boolean).join(' · ');
+}
+
+/* ---- connection / build status ---- */
+async function awsCheck() {
+  try {
+    const s = await awsApi('/api/aws/status');
+    aws.status = s; aws.err = '';
+    if (s.phase === 'ready' || s.phase === 'refreshing') {
+      if (!aws.svcs.length) aws.svcs = await awsApi('/api/aws/services');
+      awsStopPoll();
+      if (aws.status && !aws.res) await awsFetch(true);
+    } else {
+      awsStartPoll(2000);
+    }
+  } catch (e) {
+    aws.status = null; aws.err = e.message || 'unreachable';
+    awsStartPoll(5000);
+  }
+  if (state.activeCategory === AWS_TAB) renderAws();
+}
+function awsStartPoll(ms) { awsStopPoll(); aws.poll = setTimeout(awsCheck, ms); }
+function awsStopPoll() { if (aws.poll) { clearTimeout(aws.poll); aws.poll = null; } }
+
+/* ---- query ---- */
+function awsQuery() {
+  const f = aws.f, p = new URLSearchParams();
+  if (f.svc) p.set('service', f.svc);
+  if (f.family) p.set('family', f.family);
+  if (f.term) p.set('term', f.term);
+  if (f.term === 'Reserved') { if (f.lease) p.set('lease', f.lease); if (f.purchase) p.set('purchase', f.purchase); if (f.cls) p.set('class', f.cls); }
+  if (f.q) p.set('q', f.q);
+  if (f.sort) p.set('sort', f.sort);
+  p.set('page', String(aws.page)); p.set('size', String(AWS_PAGE));
+  return p.toString();
+}
+async function awsFetch(first) {
+  const my = ++aws.seq;
+  if (aws.ctl) aws.ctl.abort();
+  aws.ctl = new AbortController();
+  aws.loading = true; if (!first) awsPaintTable();
+  try {
+    const res = await awsApi('/api/aws/prices?' + awsQuery(), aws.ctl.signal);
+    if (my !== aws.seq) return;
+    aws.res = res; aws.loading = false; aws.err = '';
+  } catch (e) {
+    if (e.name === 'AbortError' || my !== aws.seq) return;
+    aws.loading = false; aws.err = e.message || 'unreachable';
+    if (!aws.res) aws.res = { total: 0, capped: false, rows: [] };
+    showToast('Could not load prices: ' + escapeHtml(aws.err), 'err');
+  }
+  if (state.activeCategory === AWS_TAB) { if (aws.shell) awsPaintTable(); else renderAws(); }
+}
+async function awsLoadFamilies() {
+  aws.fams = [];
+  if (aws.f.svc) { try { aws.fams = await awsApi('/api/aws/families?service=' + encodeURIComponent(aws.f.svc)); } catch (e) {} }
+  const sel = document.getElementById('awsFam'); if (!sel) return;
+  awsFillFamilies();
+}
+
+/* ---- painting ---- */
+function awsStatusHtml() {
+  const s = aws.status;
+  if (!s) {
+    return `<div class="aws-empty"><div class="aws-empty-ic">${ICONS.cloud}</div>
+      <h2>${aws.started && aws.err ? 'The AWS price server is not reachable' : 'Connecting to the AWS price server'}</h2>
+      <p>${aws.err ? 'Start it with <code>python aws_price_server.py</code> and open this page from <code>http://localhost:8080</code> (or set AWS_API_BASE in the page to the server address). This page keeps retrying by itself.' : 'One moment.'}</p>
+      ${aws.err ? `<p class="aws-small">${escapeHtml(aws.err)}</p><button type="button" class="aws-btn primary" id="awsRetry">Try again now</button>` : ''}</div>`;
+  }
+  if (s.phase === 'error') {
+    return `<div class="aws-empty"><div class="aws-empty-ic">${ICONS.cloud}</div><h2>The first price download did not finish</h2>
+      <p>The server could not download the AWS price list and will try again shortly. Check that the server computer can reach pricing.us-east-1.amazonaws.com.</p><p class="aws-small">${escapeHtml(s.message || '')}</p></div>`;
+  }
+  const pct = s.total ? Math.round(100 * s.done / s.total) : 0;
+  return `<div class="aws-empty"><div class="aws-empty-ic">${ICONS.cloud}</div><h2>Getting the latest AWS prices</h2>
+    <p>The server is downloading every AWS service price for Mumbai, On-Demand and Reserved. This happens once, and takes a few minutes. This page fills in automatically.</p>
+    <div class="aws-prog"><div class="aws-prog-bar" style="width:${pct}%"></div></div>
+    <p class="aws-small">${escapeHtml(s.message || 'Starting')}${s.total ? ` (${pct}%)` : ''}</p></div>`;
+}
+function awsShellHtml() {
+  const s = aws.status || {}, tot = aws.svcs.reduce((a, x) => a + x.count, 0);
+  const pub = s.published ? new Date(s.published).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' }) : 'unknown';
+  const opt = (v, l, cur) => `<option value="${v}"${cur === v ? ' selected' : ''}>${l}</option>`;
+  const f = aws.f;
+  return `<div class="aws-bar"><div class="aws-meta"><b>${escapeHtml(s.regionName || 'Asia Pacific (Mumbai)')}</b> <span>${escapeHtml(s.region || 'ap-south-1')}</span><span>${tot.toLocaleString('en-IN')} prices from ${aws.svcs.length} services</span><span>On-Demand and Reserved, USD</span><span>AWS price list of ${escapeHtml(pub)}</span>${s.phase === 'refreshing' ? '<span class="aws-live">Updating in the background</span>' : ''}</div></div>
+    <div class="aws-filters">
+      <label>Service<select id="awsSvc"><option value="">All services (${aws.svcs.length})</option>${aws.svcs.map(x => `<option value="${x.id}"${String(x.id) === f.svc ? ' selected' : ''}>${escapeHtml(x.name)} (${x.count.toLocaleString('en-IN')})</option>`).join('')}</select></label>
+      <label>Type<select id="awsFam"></select></label>
+      <label>Pricing<select id="awsTerm">${opt('', 'On-Demand and Reserved', f.term)}${opt('OnDemand', 'On-Demand', f.term)}${opt('Reserved', 'Reserved', f.term)}</select></label>
+      <label class="rsv"${f.term === 'Reserved' ? '' : ' hidden'}>Lease<select id="awsLease">${opt('', 'Any', f.lease)}${opt('1yr', '1 year', f.lease)}${opt('3yr', '3 years', f.lease)}</select></label>
+      <label class="rsv"${f.term === 'Reserved' ? '' : ' hidden'}>Payment<select id="awsPay">${opt('', 'Any', f.purchase)}${opt('No Upfront', 'No Upfront', f.purchase)}${opt('Partial Upfront', 'Partial Upfront', f.purchase)}${opt('All Upfront', 'All Upfront', f.purchase)}</select></label>
+      <label class="rsv"${f.term === 'Reserved' ? '' : ' hidden'}>Class<select id="awsCls">${opt('', 'Any', f.cls)}${opt('standard', 'Standard', f.cls)}${opt('convertible', 'Convertible', f.cls)}</select></label>
+      <label class="grow">Search<input id="awsQ" type="search" placeholder="e.g. m5.xlarge linux, gp3, data transfer" autocomplete="off" value="${escapeHtml(f.q)}"></label>
+      <label>Sort by price<select id="awsSort">${opt('', 'As listed', f.sort)}${opt('asc', 'Low to high', f.sort)}${opt('desc', 'High to low', f.sort)}</select></label>
+      <label class="rate">USD to INR<input id="awsRate" type="number" min="0" step="0.01" value="${aws.rate}"></label>
+    </div>
+    <p class="aws-note">INR is a plain conversion at the rate you set, AWS itself bills in USD. Prices exclude tax. For Reserved rows, "Quantity" is the one-time upfront fee and "Hrs" is the hourly rate that applies during the lease. Nothing here is added to your quote.</p>
+    <div class="aws-table-wrap"><table class="aws-table"><thead><tr><th>Service</th><th>Item</th><th>Details</th><th>Pricing</th><th>Unit</th><th class="r">USD</th><th class="r">INR</th></tr></thead><tbody id="awsBody"></tbody></table></div>
+    <div class="aws-pager"><span id="awsRange"></span><span><button type="button" class="aws-btn" id="awsPrev">Previous</button><button type="button" class="aws-btn" id="awsNext">Next</button></span></div>`;
+}
+function awsFillFamilies() {
+  const f = document.getElementById('awsFam'); if (!f) return;
+  if (!aws.f.svc) { f.innerHTML = '<option value="">Choose a service first</option>'; f.disabled = true; return; }
+  f.disabled = false;
+  f.innerHTML = '<option value="">All types</option>' + aws.fams.map(x => `<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join('');
+  f.value = aws.f.family;
+}
+function awsPaintTable() {
+  const body = document.getElementById('awsBody'); if (!body) return;
+  const res = aws.res || { total: 0, rows: [] }, from = aws.page * AWS_PAGE, list = res.rows || [];
+  body.innerHTML = list.length ? list.map(r => {
+    const inr = aws.rate > 0 ? r.usd * aws.rate : null;
+    const tier = (r.from_r || r.to_r) ? `<div class="aws-tier">Tier: ${(r.from_r || 0).toLocaleString('en-IN')} to ${r.to_r == null ? 'no limit' : r.to_r.toLocaleString('en-IN')} ${escapeHtml(r.unit)}</div>` : '';
+    const rsv = r.term === 'Reserved';
+    return `<tr title="${escapeHtml(r.usage)}"><td class="svc">${escapeHtml(r.service)}<div class="aws-fam">${escapeHtml(r.family)}</div></td><td>${escapeHtml(r.descr)}${tier}</td><td class="det">${escapeHtml(r.details)}</td><td><span class="aws-pill${rsv ? ' rsv' : ''}">${escapeHtml(awsTermLabel(r))}</span></td><td>${escapeHtml(r.unit)}</td><td class="r">${awsFmt(r.usd, '$')}</td><td class="r">${inr == null ? '-' : awsFmt(inr, '₹')}</td></tr>`;
+  }).join('') : `<tr><td colspan="7" class="aws-none">${aws.loading ? 'Loading prices' : 'No prices match these filters.'}</td></tr>`;
+  const n = res.total || 0, more = res.capped ? '+' : '';
+  document.getElementById('awsRange').textContent = aws.loading && !list.length ? 'Loading' : (n ? `Showing ${(from + 1).toLocaleString('en-IN')} to ${(from + list.length).toLocaleString('en-IN')} of ${n.toLocaleString('en-IN')}${more}` : '0 results');
+  document.getElementById('awsPrev').disabled = aws.page === 0;
+  document.getElementById('awsNext').disabled = from + AWS_PAGE >= n;
+  body.parentElement.classList.toggle('busy', aws.loading);
+}
+function renderAws() {
+  const v = document.getElementById('awsView');
+  if (!aws.started) { aws.started = true; awsCheck(); }
+  const ready = aws.status && (aws.status.phase === 'ready' || aws.status.phase === 'refreshing') && aws.res;
+  if (!ready) {
+    aws.shell = false;
+    v.innerHTML = awsStatusHtml();
+    const rb = v.querySelector('#awsRetry'); if (rb) rb.addEventListener('click', () => { awsStopPoll(); awsCheck(); });
+    return;
+  }
+  if (!aws.shell) {
+    v.innerHTML = awsShellHtml(); aws.shell = true;
+    awsFillFamilies(); awsWire(v);
+  }
+  awsPaintTable();
+}
+function awsRefetch() { aws.page = 0; awsFetch(); }
+function awsWire(v) {
+  let t = null;
+  v.querySelector('#awsSvc').addEventListener('change', e => { aws.f.svc = e.target.value; aws.f.family = ''; awsLoadFamilies(); awsRefetch(); });
+  v.querySelector('#awsFam').addEventListener('change', e => { aws.f.family = e.target.value; awsRefetch(); });
+  v.querySelector('#awsTerm').addEventListener('change', e => {
+    aws.f.term = e.target.value;
+    if (aws.f.term !== 'Reserved') { aws.f.lease = aws.f.purchase = aws.f.cls = ''; v.querySelectorAll('#awsLease,#awsPay,#awsCls').forEach(s => { s.value = ''; }); }
+    v.querySelectorAll('label.rsv').forEach(l => { l.hidden = aws.f.term !== 'Reserved'; });
+    awsRefetch();
+  });
+  v.querySelector('#awsLease').addEventListener('change', e => { aws.f.lease = e.target.value; awsRefetch(); });
+  v.querySelector('#awsPay').addEventListener('change', e => { aws.f.purchase = e.target.value; awsRefetch(); });
+  v.querySelector('#awsCls').addEventListener('change', e => { aws.f.cls = e.target.value; awsRefetch(); });
+  v.querySelector('#awsSort').addEventListener('change', e => { aws.f.sort = e.target.value; awsRefetch(); });
+  v.querySelector('#awsQ').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { aws.f.q = e.target.value.trim(); awsRefetch(); }, 300); });
+  v.querySelector('#awsRate').addEventListener('input', e => {
+    const r = parseFloat(e.target.value); aws.rate = r > 0 ? r : 0;
+    try { if (aws.rate) localStorage.setItem('ngc-aws-rate', String(aws.rate)); } catch (x) {}
+    awsPaintTable();
+  });
+  v.querySelector('#awsPrev').addEventListener('click', () => { if (aws.page > 0) { aws.page--; awsFetch(); v.scrollIntoView({ block: 'start' }); } });
+  v.querySelector('#awsNext').addEventListener('click', () => { aws.page++; awsFetch(); v.scrollIntoView({ block: 'start' }); });
+}
+function awsBoot() { /* the tab connects to the server the first time it is opened */ }
+
 /* ======================== INIT ======================== */
 function showEstimateNo() {
   const n = state.quoteMeta.number, d = state.quoteMeta.date.toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' });
@@ -2756,6 +3013,7 @@ function init() {
   wirePaletteInput();
   renderAll();
   fitQuotePanel();
+  awsBoot();
 }
 
 document.addEventListener('DOMContentLoaded', init);
