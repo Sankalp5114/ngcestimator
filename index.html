@@ -761,7 +761,7 @@ label.dep-row{ cursor:pointer; }
 .pj-tab.active .pj-n{ background:rgba(255,255,255,.25); color:#fff; }
 .pj-add{ border-style:dashed; color:var(--brand-2); } .pj-add:disabled{ opacity:.45; cursor:not-allowed; }
 .pj-region{ display:flex; align-items:center; gap:8px; }
-.pj-region label{ font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--text-faint); }
+.pj-region label{ min-width:68px; font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--text-faint); }
 .pj-region select{ flex:1; min-width:0; font:inherit; font-size:11.5px; font-weight:600; color:var(--brand-2); background:#fff; border:1px solid var(--line); border-radius:8px; padding:3px 8px; cursor:pointer; }
 .pj-actions{ display:flex; align-items:center; gap:10px; font-size:11.5px; color:var(--text-faint); }
 .pj-cur{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .pj-cur b{ color:var(--text); }
@@ -808,6 +808,9 @@ label.dep-row{ cursor:pointer; }
 .aws-filters label{ display:flex; flex-direction:column; gap:4px; font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--text-faint); min-width:130px; }
 .aws-filters label.chk .chk-row{ display:flex; align-items:center; gap:7px; height:38px; font-size:13px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--text); white-space:nowrap; }
 .aws-filters label.chk input{ width:16px; height:16px; min-width:0; padding:0; accent-color:var(--brand); }
+.aws-depnote{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:0 0 10px; padding:10px 14px; border-radius:10px; background:#FFF4EC; color:#B4490F; font-size:13px; }
+.aws-depnote[hidden]{ display:none; }
+.aws-add:disabled,.aws-q:disabled{ opacity:.45; cursor:not-allowed; }
 .aws-addc{ white-space:nowrap; }
 .aws-q{ width:64px; height:30px; padding:0 6px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:12px; text-align:right; background:#fff; }
 .aws-add{ height:30px; margin-left:6px; padding:0 12px; border:0; border-radius:8px; background:var(--brand); color:#fff; font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
@@ -1033,13 +1036,17 @@ const CATALOG = [{"sr": 1, "category": "Compute Services", "serviceName": "Virtu
 const MAX_PROJECTS = 10;
 const REGIONS = ['NGC - North - Delhi', 'NGC - West - Pune'];
 const projRegion = p => (p && REGIONS.includes(p.region)) ? p.region : REGIONS[0];
+/* Deployment of a project: NGC private cloud only, or Outpost hardware plus AWS services (the only mode that accepts AWS lines). */
+const DEPLOYMENTS = [{ id: 'ngc', label: 'NGC Private Cloud' }, { id: 'hybrid', label: 'Outpost + AWS' }];
+const projDep = p => (p && p.deployment === 'hybrid') ? 'hybrid' : 'ngc';
+const depLabel = p => DEPLOYMENTS.find(d => d.id === projDep(p)).label;
 let _uid = 0;
 const uid = () => 'pj' + (++_uid);
 const state = {
   activeCategory: CONFIG.CATEGORY_ORDER[0],
   search: '',
   term: 'monthly',
-  projects: [{ id: uid(), name: 'Project 1', region: REGIONS[0], cart: [] }],
+  projects: [{ id: uid(), name: 'Project 1', region: REGIONS[0], deployment: 'ngc', cart: [] }],
   activeId: null,
   get cart() { return activeProj().cart; },
   set cart(v) { activeProj().cart = v; },
@@ -1066,7 +1073,7 @@ function newEstimateNo(n) {
   return `NGC-E-${p2(n.getDate())}${p2(n.getMonth() + 1)}${n.getFullYear()}-${p2(n.getHours())}${p2(n.getMinutes())}${p2(n.getSeconds())}-${String(r[0] % 100000).padStart(5, '0')}`;
 }
 const EST_SESS_KEY = 'ngc-est-number';
-const estFp = () => JSON.stringify(state.projects.map(p => [p.region, p.cart]));
+const estFp = () => JSON.stringify(state.projects.map(p => [p.region, projDep(p), p.cart]));
 let _estNo = null;
 function curNo() {
   let r = _estNo;
@@ -2003,6 +2010,7 @@ function renderProjects() {
   const act = activeProj(), many = state.projects.length > 1, max = state.projects.length >= MAX_PROJECTS;
   bar.innerHTML = `<div class="pj-tabs">${state.projects.map(p => `<button type="button" class="pj-tab${p.id === act.id ? ' active' : ''}" data-pj="${p.id}" title="${escapeHtml(p.name)}"><span class="pj-name">${escapeHtml(p.name)}</span>${p.cart.length ? `<span class="pj-n">${p.cart.length}</span>` : ''}</button>`).join('')}<button type="button" class="pj-add" data-pj-add title="${max ? 'Maximum ' + MAX_PROJECTS + ' projects' : 'Add a project'}"${max ? ' disabled' : ''}>+ Project</button></div>
     <div class="pj-actions"><span class="pj-cur" id="pjCur">Adding to <b>${escapeHtml(act.name)}</b></span><button type="button" data-pj-act="rename">Rename</button><button type="button" data-pj-act="dup">Duplicate</button>${many ? '<button type="button" data-pj-act="del">Delete</button>' : ''}</div>
+    <div class="pj-region"><label for="pjDeploy">Deployment</label><select id="pjDeploy" aria-label="Deployment of this project">${DEPLOYMENTS.map(d => `<option value="${d.id}"${d.id === projDep(act) ? ' selected' : ''}>${d.label}</option>`).join('')}</select></div>
     <div class="pj-region"><label for="pjRegion">Region</label><select id="pjRegion" aria-label="Region of this project">${REGIONS.map(r => `<option value="${escapeHtml(r)}"${r === projRegion(act) ? ' selected' : ''}>${escapeHtml(r)}</option>`).join('')}</select></div>`;
 }
 const uniqueProjName = base => { let n = base, i = 2; while (state.projects.some(p => p.name === n)) n = `${base.slice(0, 34)} (${i++})`; return n; };
@@ -2015,6 +2023,15 @@ function setActiveProject(id) {
 function wireProjects() {
   let delArm = null;
   document.getElementById('projBar').addEventListener('change', e => {
+    if (e.target.id === 'pjDeploy') {
+      const act = activeProj(), v = e.target.value;
+      if (v === 'ngc' && act.cart.some(l => l.aws)) {
+        e.target.value = 'hybrid';
+        showToast('This project still has AWS items. Remove them first to switch to NGC Private Cloud.', 'err'); return;
+      }
+      act.deployment = v === 'hybrid' ? 'hybrid' : 'ngc'; renderAll();
+      showToast(`Deployment of <b>${escapeHtml(act.name)}</b> set to <b>${depLabel(act)}</b>`); return;
+    }
     if (e.target.id !== 'pjRegion' || !REGIONS.includes(e.target.value)) return;
     activeProj().region = e.target.value; renderAll();
     showToast(`Region of <b>${escapeHtml(activeProj().name)}</b> set to <b>${escapeHtml(e.target.value)}</b>`);
@@ -2024,7 +2041,7 @@ function wireProjects() {
     if (e.target.closest('[data-pj-add]')) {
       if (state.projects.length >= MAX_PROJECTS) { showToast(`You can have up to ${MAX_PROJECTS} projects in one estimate`, 'err'); return; }
       let n = state.projects.length + 1; while (state.projects.some(p => p.name === `Project ${n}`)) n++;
-      const p = { id: uid(), name: `Project ${n}`, region: REGIONS[0], cart: [] }; state.projects.push(p); state.activeId = p.id;
+      const p = { id: uid(), name: `Project ${n}`, region: REGIONS[0], deployment: 'ngc', cart: [] }; state.projects.push(p); state.activeId = p.id;
       window.__qpIds = new Set(); renderAll(); showToast(`<b>${escapeHtml(p.name)}</b> created, new items are added to it`); return;
     }
     const a = e.target.closest('[data-pj-act]'); if (!a) return; const act = activeProj();
@@ -2037,7 +2054,7 @@ function wireProjects() {
     }
     if (a.dataset.pjAct === 'dup') {
       if (state.projects.length >= MAX_PROJECTS) { showToast(`You can have up to ${MAX_PROJECTS} projects in one estimate`, 'err'); return; }
-      const np = { id: uid(), name: uniqueProjName(`${act.name.slice(0, 31)} (copy)`), region: projRegion(act), cart: JSON.parse(JSON.stringify(act.cart)) };
+      const np = { id: uid(), name: uniqueProjName(`${act.name.slice(0, 31)} (copy)`), region: projRegion(act), deployment: projDep(act), cart: JSON.parse(JSON.stringify(act.cart)) };
       state.projects.splice(state.projects.indexOf(act) + 1, 0, np); state.activeId = np.id;
       window.__qpIds = new Set(state.cart.map(l => l.id)); renderAll();
       showToast(`<b>${escapeHtml(np.name)}</b> created from ${escapeHtml(act.name)}`); return;
@@ -2768,7 +2785,7 @@ function buildPrintView() {
     const orderedCats = [...CONFIG.CATEGORY_ORDER, AWS_CAT].filter(c => byCat.has(c));
     const catSubtotals = getCategorySubtotals(p.cart);
     const pHasAws = byCat.has(AWS_CAT), pHasNgc = orderedCats.some(c => c !== AWS_CAT); // same figures as the on-screen quote panel
-    if (multi) rows += `<tr class="est-proj"><td colspan="${COLS}">Project: ${clean(p.name)} &middot; Region: ${clean(projRegion(p))}</td></tr>`;
+    if (multi) rows += `<tr class="est-proj"><td colspan="${COLS}">Project: ${clean(p.name)} &middot; Region: ${clean(projRegion(p))} &middot; Deployment: ${clean(depLabel(p))}</td></tr>`;
     orderedCats.forEach((cat, ci) => {
       const lines = byCat.get(cat);
       if (pHasAws && pHasNgc && ci === 0) rows += `<tr class="est-proj est-grp"><td colspan="${COLS}">Private cloud / Outpost (NGC rate card)</td></tr>`;
@@ -2810,7 +2827,7 @@ function buildPrintView() {
         <td class="est-h-meta">
           <div class="est-date">Date: ${stamp}</div>
           <div class="est-sub">Quote No: ${escapeHtml(state.quoteMeta.number)}</div>
-          ${multi || !parts.length ? '' : `<div class="est-sub">Region: ${escapeHtml(projRegion(parts[0]))}</div>`}
+          ${multi || !parts.length ? '' : `<div class="est-sub">Region: ${escapeHtml(projRegion(parts[0]))}</div><div class="est-sub">Deployment: ${escapeHtml(depLabel(parts[0]))}</div>`}
         </td>
       </tr></table>
       <table class="est-table">
@@ -2899,6 +2916,7 @@ function awsStopPoll() { if (aws.poll) { clearTimeout(aws.poll); aws.poll = null
 
 /* ---- add an AWS row to the quote of the active project ---- */
 function awsAddToQuote(r, qty) {
+  if (projDep(activeProj()) !== 'hybrid') { showToast('Set this project\'s Deployment to <b>Outpost + AWS</b> to add AWS items.', 'err'); return; }
   if (!(aws.rate > 0)) { showToast('The exchange rate is not available yet, so this item cannot be priced. Try again in a moment.', 'err'); return; }
   const hourly = awsHourly(r.unit), id = 'aws:' + r.id;
   const unitInr = r.usd * aws.rate * (hourly ? AWS_HOURS : 1);
@@ -3001,6 +3019,7 @@ function awsShellHtml() {
       <label class="chk"><span>Zero prices</span><span class="chk-row"><input type="checkbox" id="awsNz"${f.nz ? ' checked' : ''}> Hide zero-price rows</span></label>
       <label>Sort by price<select id="awsSort">${opt('', 'As listed', f.sort)}${opt('asc', 'Low to high', f.sort)}${opt('desc', 'High to low', f.sort)}</select></label>
     </div>
+    <div class="aws-depnote" id="awsDepNote" hidden></div>
     <p class="aws-note">Prices are AWS list prices converted to INR at the live rate shown above. Hourly prices are shown per month (hourly price x 730 hours). Other units, such as per GB or per request, are shown as AWS lists them. Prices exclude tax. AWS also lists many zero-price placeholder rows (for example dedicated host reservations, where the charge is billed elsewhere, or free tiers). They are hidden unless you untick the box. Use <b>Add</b> on a row to put it in the quote, in the project you are working on. For items shown per month, the quantity is how many you run for a full month. For items priced per GB, per request or per hour of usage, the quantity is the expected monthly usage in that unit.</p>
     <div class="aws-table-wrap"><table class="aws-table"><thead><tr><th>Service</th><th>Item</th><th>Details</th><th>Unit</th><th class="r">Price (INR)</th><th class="r">Add to quote</th></tr></thead><tbody id="awsBody"></tbody></table></div>
     <div class="aws-pager"><span id="awsRange"></span><span><button type="button" class="aws-btn" id="awsPrev">Previous</button><button type="button" class="aws-btn" id="awsNext">Next</button></span></div>`;
@@ -3020,12 +3039,15 @@ function awsFillFamilies() {
 function awsPaintTable() {
   const body = document.getElementById('awsBody'); if (!body) return;
   const res = aws.res || { total: 0, rows: [] }, from = aws.page * AWS_PAGE, list = res.rows || [];
+  const awsOk = projDep(activeProj()) === 'hybrid';
+  const dn = document.getElementById('awsDepNote');
+  if (dn) { dn.hidden = awsOk; dn.innerHTML = awsOk ? '' : `<span><b>${escapeHtml(activeProj().name)}</b> is set to <b>NGC Private Cloud</b>, so AWS items cannot be added to it.</span><button type="button" class="aws-btn primary" id="awsDepSwitch">Switch to Outpost + AWS</button>`; const sw = document.getElementById('awsDepSwitch'); if (sw) sw.addEventListener('click', () => { activeProj().deployment = 'hybrid'; renderAll(); showToast(`Deployment of <b>${escapeHtml(activeProj().name)}</b> set to <b>Outpost + AWS</b>`); }); }
   body.innerHTML = list.length ? list.map(r => {
     const hourly = awsHourly(r.unit);
     const inr = aws.rate > 0 ? r.usd * aws.rate * (hourly ? AWS_HOURS : 1) : null;
     const tier = (r.from_r || r.to_r) ? `<div class="aws-tier">Tier: ${(r.from_r || 0).toLocaleString('en-IN')} to ${r.to_r == null ? 'no limit' : r.to_r.toLocaleString('en-IN')} ${escapeHtml(r.unit)}</div>` : '';
     const unitTxt = hourly ? 'Month' : escapeHtml(r.unit);
-    return `<tr title="${escapeHtml(r.usage)}"><td class="svc">${escapeHtml(r.service)}<div class="aws-fam">${escapeHtml(r.family)}</div></td><td>${escapeHtml(awsDescr(r.descr))}${tier}</td><td class="det">${escapeHtml(r.details)}</td><td>${hourly ? '<span title="Hourly price x 730 hours">Month</span>' : escapeHtml(r.unit)}</td><td class="r">${inr == null ? '-' : awsFmt(inr, '₹')}</td><td class="r aws-addc">${inr == null ? '' : `<input type="number" class="aws-q" min="0" step="any" value="1" aria-label="Quantity in ${unitTxt}" title="Quantity (${hourly ? 'number of units for a full month' : 'monthly usage in ' + unitTxt})"><button type="button" class="aws-add" data-aws-id="${r.id}">Add</button>`}</td></tr>`;
+    return `<tr title="${escapeHtml(r.usage)}"><td class="svc">${escapeHtml(r.service)}<div class="aws-fam">${escapeHtml(r.family)}</div></td><td>${escapeHtml(awsDescr(r.descr))}${tier}</td><td class="det">${escapeHtml(r.details)}</td><td>${hourly ? '<span title="Hourly price x 730 hours">Month</span>' : escapeHtml(r.unit)}</td><td class="r">${inr == null ? '-' : awsFmt(inr, '₹')}</td><td class="r aws-addc">${inr == null ? '' : `<input type="number" class="aws-q" min="0" step="any" value="1"${awsOk ? '' : ' disabled'} aria-label="Quantity in ${unitTxt}" title="Quantity (${hourly ? 'number of units for a full month' : 'monthly usage in ' + unitTxt})"><button type="button" class="aws-add" data-aws-id="${r.id}"${awsOk ? '' : ' disabled title="Set this project\'s Deployment to Outpost + AWS to add AWS items"'}>Add</button>`}</td></tr>`;
   }).join('') : `<tr><td colspan="6" class="aws-none">${aws.loading ? 'Loading prices' : 'No prices match these filters.'}</td></tr>`;
   const n = res.total || 0, more = res.capped ? '+' : '';
   document.getElementById('awsRange').textContent = aws.loading && !list.length ? 'Loading' : (n ? `Showing ${(from + 1).toLocaleString('en-IN')} to ${(from + list.length).toLocaleString('en-IN')} of ${n.toLocaleString('en-IN')}${more}` : '0 results');
