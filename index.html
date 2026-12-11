@@ -855,6 +855,17 @@ label.dep-row{ cursor:pointer; }
 .aws-opts label > span{ font-size:11.5px; font-weight:600; color:var(--text-dim); }
 .aws-opts select,.aws-opts input[type="text"]{ height:40px; width:100%; padding:0 12px; font:inherit; font-size:13px; font-weight:500; color:var(--text); background:#fff; border:1.5px solid var(--line); border-radius:10px; }
 .aws-opts select:focus,.aws-opts input[type="text"]:focus{ outline:none; border-color:var(--brand); box-shadow:0 0 0 3px rgba(37,132,198,.14); }
+.aws-combo{ position:relative; }
+.aws-combo input{ padding-right:34px !important; }
+.aws-combo-ic{ position:absolute; right:12px; top:50%; width:15px; height:15px; margin-top:-7px; color:var(--text-faint); pointer-events:none; }
+.aws-menu{ position:absolute; z-index:60; left:0; top:calc(100% + 6px); width:max(100%, 380px); max-width:min(520px, 86vw); max-height:340px; overflow-y:auto; background:#fff; border:1px solid var(--brand-100); border-radius:14px; box-shadow:0 20px 40px -16px rgba(15,78,126,.42); padding:6px; }
+.aws-menu[hidden]{ display:none; }
+.aws-opt{ display:flex; align-items:center; justify-content:space-between; gap:14px; width:100%; padding:10px 12px; border:0; border-radius:9px; background:none; font:inherit; font-size:13px; font-weight:600; color:var(--text); text-align:left; cursor:pointer; }
+.aws-opt em{ font-style:normal; font-size:11.5px; font-weight:500; color:var(--text-faint); white-space:nowrap; }
+.aws-opt:hover,.aws-opt.hi{ background:var(--brand-50); color:var(--brand-2); }
+.aws-opt.on{ background:var(--brand); color:#fff; } .aws-opt.on em{ color:rgba(255,255,255,.8); }
+.aws-opt.all{ border-bottom:1px solid var(--line-soft); border-radius:9px 9px 0 0; margin-bottom:4px; color:var(--text-sub); }
+.aws-opt-none{ padding:14px 12px; font-size:13px; color:var(--text-faint); }
 .aws-opts label.sw{ flex-direction:row; align-items:center; gap:9px; height:40px; cursor:pointer; user-select:none; }
 .aws-opts label.sw > span{ font-size:13px; font-weight:600; color:var(--text); white-space:nowrap; }
 .aws-opts label.sw input{ position:absolute; opacity:0; width:0; height:0; }
@@ -3056,7 +3067,7 @@ function awsShellHtml() {
   return `<div class="aws-top">
       <div class="aws-search">${sIc}<input id="awsQ" type="search" placeholder="Search AWS prices, for example EC2 m5.xlarge Linux, S3, gp3, data transfer" autocomplete="off" value="${escapeHtml(f.q)}" aria-label="Search AWS prices"></div>
       <div class="aws-opts">
-        <label class="svc"><span>Service</span><input id="awsSvc" list="awsSvcList" type="text" autocomplete="off" placeholder="All services, type to find (EC2, S3, RDS)" value="${escapeHtml(awsSvcLabel(f.svc))}"><datalist id="awsSvcList">${aws.svcs.map(x => `<option value="${escapeHtml(awsSvcLabel(x.id))}" label="${x.count.toLocaleString('en-IN')} prices"></option>`).join('')}</datalist></label>
+        <label class="svc"><span>Service</span><div class="aws-combo"><input id="awsSvc" type="text" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="awsSvcMenu" placeholder="All services, type to find (EC2, S3, RDS)" value="${escapeHtml(awsSvcLabel(f.svc))}"><svg class="aws-combo-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><div class="aws-menu" id="awsSvcMenu" role="listbox" hidden></div></div></label>
         <label><span>Type</span><select id="awsFam"></select></label>
         <label><span>Sort by price</span><select id="awsSort">${opt('', 'As listed', f.sort)}${opt('asc', 'Low to high', f.sort)}${opt('desc', 'High to low', f.sort)}</select></label>
         <label class="sw" title="AWS lists many zero-price placeholder rows"><input type="checkbox" id="awsNz"${f.nz ? ' checked' : ''}><i></i><span>Hide zero-price rows</span></label>
@@ -3068,9 +3079,16 @@ function awsShellHtml() {
     <div class="aws-pager"><span id="awsRange"></span><span><button type="button" class="aws-btn" id="awsPrev">Previous</button><button type="button" class="aws-btn" id="awsNext">Next</button></span></div>`;
 }
 function awsSvcLabel(id) {
-  const x = aws.svcs.find(v => String(v.id) === String(id)); if (!x) return '';
-  const t = (x.tags || []).slice(0, 6);
-  return t.length ? `${x.name} (${t.join(', ')})` : x.name;
+  const x = aws.svcs.find(v => String(v.id) === String(id));
+  return x ? x.name : '';
+}
+/* Everyday names (EC2, S3, VM ...) come from the server as hidden tags. They are used only for matching, never shown. */
+function awsSvcMatches(q) {
+  const toks = q.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!toks.length) return aws.svcs;
+  const hay = x => (x.name + ' ' + (x.tags || []).join(' ')).toLowerCase();
+  const rank = x => { const n = x.name.toLowerCase(), t = (x.tags || []).map(y => y.toLowerCase()); return toks.every(k => t.includes(k) || n.startsWith(k) || n.includes(' ' + k)) ? 0 : 1; };
+  return aws.svcs.filter(x => { const h = hay(x); return toks.every(k => h.includes(k)); }).sort((a, b) => rank(a) - rank(b));
 }
 function awsFillFamilies() {
   const f = document.getElementById('awsFam'); if (!f) return;
@@ -3120,16 +3138,37 @@ function renderAws() {
 function awsRefetch() { aws.page = 0; awsFetch(); }
 function awsWire(v) {
   let t = null;
-  const svcIn = v.querySelector('#awsSvc');
-  svcIn.addEventListener('change', e => {
-    const txt = e.target.value.trim().toLowerCase();
-    let hit = null;
-    if (txt) hit = aws.svcs.find(x => awsSvcLabel(x.id).toLowerCase() === txt) || aws.svcs.find(x => x.name.toLowerCase() === txt) || aws.svcs.find(x => (x.tags || []).some(t => t.toLowerCase() === txt));
-    if (txt && !hit) { svcIn.value = awsSvcLabel(aws.f.svc); showToast('No service called <b>' + escapeHtml(e.target.value) + '</b>. Pick one from the list, or use the Search box.', 'err'); return; }
-    aws.f.svc = hit ? String(hit.id) : ''; aws.f.family = ''; svcIn.value = awsSvcLabel(aws.f.svc);
-    awsLoadFamilies(); awsRefetch();
+  const svcIn = v.querySelector('#awsSvc'), menu = v.querySelector('#awsSvcMenu');
+  let hi = -1, shown = [];
+  const closeMenu = () => { menu.hidden = true; svcIn.setAttribute('aria-expanded', 'false'); hi = -1; };
+  const pick = x => {
+    aws.f.svc = x ? String(x.id) : ''; aws.f.family = ''; svcIn.value = x ? x.name : '';
+    closeMenu(); awsLoadFamilies(); awsRefetch();
+  };
+  const paint = () => {
+    menu.innerHTML = '<button type="button" class="aws-opt all" role="option" data-i="-1"><span>All services</span><em>' + aws.svcs.reduce((t, x) => t + x.count, 0).toLocaleString('en-IN') + '</em></button>' +
+      (shown.length ? shown.map((x, i) => `<button type="button" class="aws-opt${String(x.id) === aws.f.svc ? ' on' : ''}" role="option" data-i="${i}"><span>${escapeHtml(x.name)}</span><em>${x.count.toLocaleString('en-IN')}</em></button>`).join('') : '<div class="aws-opt-none">No service matches</div>');
+    const cur = menu.querySelector(`[data-i="${hi}"]`); menu.querySelectorAll('.aws-opt').forEach(o => o.classList.toggle('hi', o === cur));
+    if (cur) cur.scrollIntoView({ block: 'nearest' });
+  };
+  const openMenu = filter => { shown = awsSvcMatches(filter ? svcIn.value : ''); hi = -1; paint(); menu.hidden = false; svcIn.setAttribute('aria-expanded', 'true'); };
+  svcIn.addEventListener('focus', () => { svcIn.select(); openMenu(false); });
+  svcIn.addEventListener('click', () => { if (menu.hidden) openMenu(false); });
+  svcIn.addEventListener('input', () => openMenu(true));
+  svcIn.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); if (menu.hidden) { openMenu(false); return; }
+      hi = Math.max(-1, Math.min(shown.length - 1, hi + (e.key === 'ArrowDown' ? 1 : -1))); paint();
+    } else if (e.key === 'Enter') {
+      e.preventDefault(); if (menu.hidden) return;
+      if (hi >= 0) pick(shown[hi]); else if (!svcIn.value.trim()) pick(null); else if (shown.length) pick(shown[0]);
+    } else if (e.key === 'Escape') { svcIn.value = awsSvcLabel(aws.f.svc); closeMenu(); svcIn.blur(); }
   });
-  svcIn.addEventListener('focus', () => { svcIn.select(); });
+  menu.addEventListener('mousedown', e => {
+    const o = e.target.closest('.aws-opt'); if (!o) return; e.preventDefault();
+    const i = parseInt(o.dataset.i, 10); pick(i < 0 ? null : shown[i]);
+  });
+  svcIn.addEventListener('blur', () => { setTimeout(() => { svcIn.value = awsSvcLabel(aws.f.svc); closeMenu(); }, 0); });
   v.querySelector('#awsFam').addEventListener('change', e => { aws.f.family = e.target.value; awsRefetch(); });
   v.querySelector('#awsNz').addEventListener('change', e => { aws.f.nz = e.target.checked; awsRefetch(); });
   v.querySelector('#awsSort').addEventListener('change', e => { aws.f.sort = e.target.value; awsRefetch(); });
