@@ -20,6 +20,7 @@ the API share one address. To host the page elsewhere, set AWS_API_BASE near the
 server's address; CORS is enabled.
 
 API (all GET, JSON):
+    /api/aws/rate                   live USD to INR rate (fetched automatically)
     /api/aws/status                 build progress, last update, AWS publication date
     /api/aws/services               every service with its price count
     /api/aws/families?service=ID    product types inside a service
@@ -57,6 +58,46 @@ CREATE INDEX i_usd ON prices(usd);
 
 STATE = {"phase": "starting", "done": 0, "total": 0, "message": "", "updated": None, "published": None, "rows": 0, "services": 0}
 STATE_LOCK = threading.Lock()
+RATE = {"rate": None, "source": "", "date": "", "fetched": None}
+RATE_SOURCES = [
+    ("frankfurter.dev (European Central Bank)", "https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR", lambda j: (float(j["rates"]["INR"]), j.get("date", ""))),
+    ("open.er-api.com", "https://open.er-api.com/v6/latest/USD", lambda j: (float(j["rates"]["INR"]), (j.get("time_last_update_utc") or "")[:16])),
+]
+
+
+def rate_loop(db_path, hours):
+    """Keep the USD to INR rate fresh, on the same schedule as the price database (--refresh-hours).
+    Tries each free source in turn; keeps the last good value if all fail and retries in 15 minutes."""
+    cache = os.path.join(os.path.dirname(os.path.abspath(db_path)), "usd_inr_rate.json")
+    try:
+        RATE.update(json.load(open(cache)))
+    except Exception:
+        pass
+    while True:
+        age = None
+        if RATE["rate"] and RATE["fetched"]:
+            age = (datetime.now(timezone.utc) - datetime.fromisoformat(RATE["fetched"])).total_seconds()
+        if age is not None and age < hours * 3600:
+            time.sleep(min(3600, hours * 3600 - age))
+            continue
+        ok = False
+        for name, url, pick in RATE_SOURCES:
+            try:
+                j = json.loads(http_get(url, tries=2))
+                r, d = pick(j)
+                if 30 < r < 300:                       # sanity check
+                    RATE.update(rate=round(r, 4), source=name, date=d, fetched=datetime.now(timezone.utc).isoformat(timespec="seconds"))
+                    try:
+                        json.dump(RATE, open(cache, "w"))
+                    except Exception:
+                        pass
+                    print(f"USD to INR rate: {r} ({name})", flush=True)
+                    ok = True
+                    break
+            except Exception as e:
+                print(f"Rate source {name} failed: {e}", flush=True)
+        if not ok:
+            time.sleep(900)
 
 
 def set_state(**kw):
@@ -249,6 +290,112 @@ def refresher(db_path, base, region, workers, refresh_hours):
         time.sleep(3600)
 
 
+# --------------------------------------------------------------------------------------- common names (tags)
+# Each rule: a regex tested against the lower-case service name and AWS code, and the everyday names people use for it.
+# Tags are worked out when the server answers, so editing this table needs no database rebuild.
+TAG_RULES = [
+    (r"elastic compute cloud|amazonec2|\bec2\b", "EC2, VM, virtual machine, instance, server, compute"),
+    (r"simple storage service|amazons3\b|^amazon s3$", "S3, object storage, bucket"),
+    (r"glacier", "Glacier, archive, cold storage"),
+    (r"relational database|amazonrds", "RDS, database, MySQL, PostgreSQL, SQL Server, Oracle, MariaDB, Aurora"),
+    (r"aurora", "Aurora, database, MySQL, PostgreSQL"),
+    (r"dynamodb", "DynamoDB, NoSQL, DDB"),
+    (r"documentdb", "DocumentDB, MongoDB, NoSQL"),
+    (r"neptune", "Neptune, graph database"),
+    (r"timestream", "Timestream, time series database"),
+    (r"elasticache", "ElastiCache, Redis, Memcached, cache"),
+    (r"memorydb", "MemoryDB, Redis, in-memory database"),
+    (r"redshift", "Redshift, data warehouse, DWH"),
+    (r"\blambda\b", "Lambda, serverless, function, FaaS"),
+    (r"fargate", "Fargate, serverless containers"),
+    (r"elastic kubernetes|amazoneks", "EKS, Kubernetes, K8s"),
+    (r"elastic container service|amazonecs", "ECS, containers, Docker"),
+    (r"elastic container registry|amazonecr", "ECR, container registry, Docker registry"),
+    (r"app runner", "App Runner, containers, PaaS"),
+    (r"elastic beanstalk", "Beanstalk, PaaS"),
+    (r"lightsail", "Lightsail, VPS, simple server"),
+    (r"virtual private cloud|amazonvpc", "VPC, network, NAT gateway, VPN, Transit Gateway, PrivateLink, public IP, elastic IP"),
+    (r"cloudfront", "CloudFront, CDN, content delivery"),
+    (r"route 53|route53", "Route 53, DNS, domain"),
+    (r"elastic load balanc|awselb", "ELB, ALB, NLB, GWLB, load balancer"),
+    (r"direct connect", "Direct Connect, DX, dedicated link, leased line"),
+    (r"global accelerator", "Global Accelerator, GA, anycast"),
+    (r"api gateway", "API Gateway, APIGW, REST API"),
+    (r"data transfer", "Data transfer, egress, bandwidth, data out"),
+    (r"elastic file system|amazonefs", "EFS, NFS, file storage, shared file system"),
+    (r"fsx", "FSx, Windows file server, Lustre, NetApp ONTAP, file storage"),
+    (r"storage gateway", "Storage Gateway, hybrid storage"),
+    (r"datasync", "DataSync, data migration"),
+    (r"snow", "Snowball, Snowcone, offline data transfer"),
+    (r"awsbackup|aws backup|^backup", "AWS Backup, backup, snapshots"),
+    (r"transfer family|awstransfer", "Transfer Family, SFTP, FTP"),
+    (r"simple notification|amazonsns", "SNS, notification, pub/sub"),
+    (r"simple queue|amazonsqs", "SQS, queue, messaging"),
+    (r"simple email|amazonses", "SES, email, SMTP"),
+    (r"amazon mq|amazonmq", "Amazon MQ, RabbitMQ, ActiveMQ, message broker"),
+    (r"managed streaming|amazonmsk|\bmsk\b", "MSK, Kafka, streaming"),
+    (r"kinesis", "Kinesis, streaming, Firehose, data streams"),
+    (r"eventbridge|awsevents", "EventBridge, events, CloudWatch Events"),
+    (r"step functions|amazonstates", "Step Functions, workflow, state machine"),
+    (r"cloudwatch", "CloudWatch, monitoring, logs, metrics, alarms, observability"),
+    (r"cloudtrail", "CloudTrail, audit logs"),
+    (r"x-ray|xray", "X-Ray, tracing"),
+    (r"systems manager|awssystemsmanager", "SSM, Systems Manager, patching"),
+    (r"cloudformation", "CloudFormation, CFN, IaC, infrastructure as code"),
+    (r"aws config|awsconfig", "Config, compliance, configuration tracking"),
+    (r"key management|awskms|\bkms\b", "KMS, encryption keys"),
+    (r"secrets manager", "Secrets Manager, secrets, passwords"),
+    (r"cognito", "Cognito, login, user pool, authentication"),
+    (r"\bwaf\b|web application firewall|awswaf", "WAF, web firewall"),
+    (r"shield", "Shield, DDoS protection"),
+    (r"firewall manager|network firewall", "Network Firewall, firewall"),
+    (r"guardduty", "GuardDuty, threat detection"),
+    (r"inspector", "Inspector, vulnerability scanning"),
+    (r"security hub", "Security Hub, security posture"),
+    (r"macie", "Macie, sensitive data discovery"),
+    (r"certificate manager|private ca", "ACM, SSL, TLS, certificates"),
+    (r"directory service", "Directory Service, Active Directory, AD"),
+    (r"athena", "Athena, SQL on S3, query"),
+    (r"\bglue\b", "Glue, ETL, data catalog"),
+    (r"elastic mapreduce|\bemr\b", "EMR, Hadoop, Spark, big data"),
+    (r"opensearch|amazones\b|elasticsearch", "OpenSearch, Elasticsearch, search"),
+    (r"quicksight", "QuickSight, BI, dashboards, reports"),
+    (r"managed workflows|mwaa", "MWAA, Airflow"),
+    (r"sagemaker", "SageMaker, ML, machine learning, AI"),
+    (r"bedrock", "Bedrock, GenAI, LLM, foundation models, AI"),
+    (r"rekognition", "Rekognition, image recognition, face detection"),
+    (r"textract", "Textract, OCR, document extraction"),
+    (r"transcribe", "Transcribe, speech to text"),
+    (r"polly", "Polly, text to speech"),
+    (r"translate", "Translate, translation"),
+    (r"comprehend", "Comprehend, NLP, text analysis"),
+    (r"database migration|awsdatabasemigration", "DMS, database migration"),
+    (r"workspaces", "WorkSpaces, VDI, virtual desktop, DaaS"),
+    (r"appstream", "AppStream, application streaming"),
+    (r"amazon connect|amazonconnect", "Connect, contact center, call center"),
+    (r"codebuild|codepipeline|codecommit|codedeploy|codeartifact", "CI/CD, DevOps, pipeline, build, git"),
+    (r"auto ?scaling", "Auto Scaling, ASG"),
+    (r"\biot\b", "IoT, internet of things"),
+    (r"appsync", "AppSync, GraphQL"),
+]
+_TAG_RES = [(re.compile(p), [t.strip() for t in tags.split(",")]) for p, tags in TAG_RULES]
+_TAG_CACHE = {}
+
+
+def tags_for(name, code=""):
+    key = (name, code)
+    if key not in _TAG_CACHE:
+        hay = (name + " " + code).lower()
+        out = []
+        for rx, tags in _TAG_RES:
+            if rx.search(hay):
+                for t in tags:
+                    if t not in out:
+                        out.append(t)
+        _TAG_CACHE[key] = out
+    return _TAG_CACHE[key]
+
+
 # --------------------------------------------------------------------------------------- queries
 def like_escape(t):
     return t.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
@@ -261,7 +408,10 @@ def open_db(db_path):
 
 
 def q_services(con):
-    return [dict(r) for r in con.execute("SELECT id, code, name, published, count FROM services ORDER BY lower(name)")]
+    out = []
+    for r in con.execute("SELECT id, code, name, published, count FROM services ORDER BY lower(name)"):
+        d = dict(r); d["tags"] = tags_for(d["name"], d["code"]); out.append(d)
+    return out
 
 
 def q_families(con, sid):
@@ -283,13 +433,21 @@ def q_prices(con, a):
         where.append("p.lease=?"); args.append(one("lease"))
     if one("purchase") in ("No Upfront", "Partial Upfront", "All Upfront"):
         where.append("p.purchase=?"); args.append(one("purchase"))
+    if one("nonzero") == "1":
+        where.append("p.usd>0")          # AWS lists many $0.00 placeholder rows (dedicated host reservations, free tiers)
     if one("class") in ("standard", "convertible"):
         where.append("p.class=?"); args.append(one("class"))
     toks = [t for t in one("q").lower().split() if t][:8]
     if toks:
-        names = [(r["id"], r["name"].lower()) for r in con.execute("SELECT id, name FROM services")]
+        svcs = [(r["id"], r["name"].lower(), tags_for(r["name"], r["code"])) for r in con.execute("SELECT id, name, code FROM services")]
         for t in toks:
-            ids = [i for i, n in names if t in n]
+            # An exact acronym or headline name (S3, EC2, RDS, VM, Lambda ...) means "that service". It must not also be
+            # substring-matched against the rows, because AWS usage codes for Mumbai all contain "APS3".
+            strict = [i for i, n, tg in svcs if any(t == x.lower() and (x.isupper() or x == tg[0]) for x in tg)]
+            if strict:
+                where.append("p.s IN (" + ",".join(str(i) for i in strict) + ")")
+                continue
+            ids = [i for i, n, tg in svcs if t in n or any(t in x.lower() for x in tg)]
             expr = "(p.hay LIKE ? ESCAPE '\\'"
             args.append("%" + like_escape(t) + "%")
             if ids:
@@ -346,6 +504,8 @@ def make_handler(db_path, html_path):
                         st = dict(STATE)
                     st["region"], st["regionName"] = REGION, REGION_NAME
                     return self.send(200, st)
+                if path == "/api/aws/rate":
+                    return self.send(200 if RATE["rate"] else 503, dict(RATE) if RATE["rate"] else {"error": "No exchange rate available yet"})
                 if path.startswith("/api/aws/"):
                     if not os.path.exists(db_path):
                         return self.send(503, {"error": "The AWS price database is still being built. Try again shortly."})
@@ -374,11 +534,12 @@ def main():
     ap.add_argument("--host", default="0.0.0.0", help="use 127.0.0.1 to allow only this computer")
     ap.add_argument("--db", default=os.path.join(HERE, "aws_prices.db"))
     ap.add_argument("--html", default=os.path.join(HERE, "index.html"), help="quote builder page to serve at /")
-    ap.add_argument("--refresh-hours", type=float, default=168, help="rebuild the price database when older than this (default 168 = weekly)")
+    ap.add_argument("--refresh-hours", type=float, default=24, help="rebuild the price database, and refresh the USD to INR rate, when older than this many hours (default 24 = daily)")
     ap.add_argument("--workers", type=int, default=3, help="parallel downloads")
     ap.add_argument("--region", default=REGION)
     ap.add_argument("--base", default=AWS_BASE, help=argparse.SUPPRESS)
     a = ap.parse_args()
+    threading.Thread(target=rate_loop, args=(a.db, a.refresh_hours), daemon=True).start()
     threading.Thread(target=refresher, args=(a.db, a.base, a.region, a.workers, a.refresh_hours), daemon=True).start()
     try:
         srv = ThreadingHTTPServer((a.host, a.port), make_handler(a.db, a.html))
