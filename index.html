@@ -2807,7 +2807,7 @@ function buildPrintView() {
    fetched by the visitor, and nothing here touches the quote.
    The page and the server share one address by default. To host this page elsewhere, set AWS_API_BASE below to the
    server's address, for example 'https://prices.example.com'. */
-const AWS_API_BASE = (location.protocol === 'file:') ? 'http://localhost:8080' : '';
+const AWS_API_BASE = (location.protocol === 'file:') ? 'http://localhost' : '';
 const AWS_TAB = 'AWS Mumbai';
 const AWS_PAGE = 100;
 const aws = {
@@ -2902,7 +2902,7 @@ function awsStatusHtml() {
   if (!s) {
     return `<div class="aws-empty"><div class="aws-empty-ic">${ICONS.cloud}</div>
       <h2>${aws.started && aws.err ? 'The AWS price server is not reachable' : 'Connecting to the AWS price server'}</h2>
-      <p>${aws.err ? 'Start it with <code>python aws_price_server.py</code> and open this page from <code>http://localhost:8080</code> (or set AWS_API_BASE in the page to the server address). This page keeps retrying by itself.' : 'One moment.'}</p>
+      <p>${aws.err ? 'Start it with <code>python aws_price_server.py</code> and open this page from the server address, for example <code>http://server-ip/</code> (or set AWS_API_BASE in the page to the server address). This page keeps retrying by itself.' : 'One moment.'}</p>
       ${aws.err ? `<p class="aws-small">${escapeHtml(aws.err)}</p><button type="button" class="aws-btn primary" id="awsRetry">Try again now</button>` : ''}</div>`;
   }
   if (s.phase === 'error') {

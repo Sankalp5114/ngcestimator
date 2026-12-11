@@ -7,8 +7,8 @@ It downloads the public AWS Price List for the Mumbai region (ap-south-1) for EV
 automatically, and serves it to the "AWS Mumbai" tab of the quote builder. Visitors just open the tab: they never
 download or upload anything.
 
-    python aws_price_server.py                       # then open http://localhost:8080
-    python aws_price_server.py --port 9000 --refresh-hours 24
+    sudo python3 aws_price_server.py                 # then open http://server-ip/  (port 80)
+    python3 aws_price_server.py --port 8080          # if you cannot use port 80
 
 Needs only Python 3.8+ (standard library) and outbound internet to pricing.us-east-1.amazonaws.com.
 No AWS account or keys. The first start builds the database (a few minutes, a few hundred MB on disk);
@@ -370,7 +370,7 @@ def make_handler(db_path, html_path):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--port", type=int, default=8080)
+    ap.add_argument("--port", type=int, default=80, help="default 80, so the page opens at http://server-ip/ (needs root on Linux; use --port 8080 otherwise)")
     ap.add_argument("--host", default="0.0.0.0", help="use 127.0.0.1 to allow only this computer")
     ap.add_argument("--db", default=os.path.join(HERE, "aws_prices.db"))
     ap.add_argument("--html", default=os.path.join(HERE, "index.html"), help="quote builder page to serve at /")
@@ -380,8 +380,13 @@ def main():
     ap.add_argument("--base", default=AWS_BASE, help=argparse.SUPPRESS)
     a = ap.parse_args()
     threading.Thread(target=refresher, args=(a.db, a.base, a.region, a.workers, a.refresh_hours), daemon=True).start()
-    srv = ThreadingHTTPServer((a.host, a.port), make_handler(a.db, a.html))
-    print(f"AWS price server on http://localhost:{a.port}  (database: {a.db})", flush=True)
+    try:
+        srv = ThreadingHTTPServer((a.host, a.port), make_handler(a.db, a.html))
+    except PermissionError:
+        sys.exit(f"Port {a.port} needs administrator rights. Run with sudo (sudo python3 aws_price_server.py), or choose another port with --port 8080.")
+    except OSError as e:
+        sys.exit(f"Could not use port {a.port}: {e}. Another program (for example nginx or apache) may already be using it.")
+    print(f"AWS price server running. Open http://<server-ip>{'' if a.port == 80 else ':%d' % a.port}/  (database: {a.db})", flush=True)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
