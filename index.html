@@ -844,6 +844,46 @@ label.dep-row{ cursor:pointer; }
 .aws-live{ color:var(--amber); font-weight:700; }
 .aws-table-wrap.busy{ opacity:.55; transition:opacity .15s; }
 .aws-filters label[hidden]{ display:none; }
+/* ---- AWS tab, calmer layout ---- */
+.aws-top{ display:grid; gap:12px; margin-bottom:10px; }
+.aws-search{ position:relative; }
+.aws-search svg{ position:absolute; left:16px; top:50%; width:18px; height:18px; transform:translateY(-50%); color:var(--text-faint); pointer-events:none; }
+.aws-search input{ width:100%; height:48px; padding:0 16px 0 44px; font:inherit; font-size:14px; font-weight:500; color:var(--text); background:#fff; border:1.5px solid var(--line); border-radius:14px; box-shadow:0 1px 2px rgba(20,60,100,.04); }
+.aws-search input:focus{ outline:none; border-color:var(--brand); box-shadow:0 0 0 4px rgba(37,132,198,.14); }
+.aws-opts{ display:grid; grid-template-columns:minmax(220px,2fr) minmax(130px,1fr) minmax(130px,1fr) auto; gap:12px; align-items:end; }
+.aws-opts label{ display:flex; flex-direction:column; gap:5px; min-width:0; }
+.aws-opts label > span{ font-size:11.5px; font-weight:600; color:var(--text-dim); }
+.aws-opts select,.aws-opts input[type="text"]{ height:40px; width:100%; padding:0 12px; font:inherit; font-size:13px; font-weight:500; color:var(--text); background:#fff; border:1.5px solid var(--line); border-radius:10px; }
+.aws-opts select:focus,.aws-opts input[type="text"]:focus{ outline:none; border-color:var(--brand); box-shadow:0 0 0 3px rgba(37,132,198,.14); }
+.aws-opts label.sw{ flex-direction:row; align-items:center; gap:9px; height:40px; cursor:pointer; user-select:none; }
+.aws-opts label.sw > span{ font-size:13px; font-weight:600; color:var(--text); white-space:nowrap; }
+.aws-opts label.sw input{ position:absolute; opacity:0; width:0; height:0; }
+.aws-opts label.sw i{ position:relative; width:36px; height:20px; border-radius:99px; background:#C9D6E2; transition:background .15s; flex:none; }
+.aws-opts label.sw i::after{ content:""; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.25); transition:transform .15s; }
+.aws-opts label.sw input:checked + i{ background:var(--brand); }
+.aws-opts label.sw input:checked + i::after{ transform:translateX(16px); }
+.aws-opts label.sw input:focus-visible + i{ box-shadow:0 0 0 3px rgba(37,132,198,.25); }
+.aws-sub{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 0; margin:0 2px 12px; font-size:12px; color:var(--text-faint); }
+.aws-sub > span + span::before{ content:"\00b7"; margin:0 9px; color:#B8C6D3; }
+.aws-sub .aws-rate span{ color:var(--text-sub); font-weight:700; }
+.aws-sub .aws-rate::before{ margin:0 9px; }
+.aws-table-wrap{ border-radius:16px; box-shadow:0 1px 3px rgba(20,60,100,.05); }
+.aws-table th{ padding:12px 18px; background:#fff; font-size:11.5px; font-weight:700; text-transform:none; letter-spacing:0; color:var(--text-faint); border-bottom:1px solid var(--line); }
+.aws-table td{ padding:16px 18px; vertical-align:middle; border-bottom:1px solid var(--line-soft); }
+.aws-table td.itm{ width:100%; }
+.aws-eye{ font-size:11.5px; font-weight:600; color:var(--brand-2); letter-spacing:.01em; margin-bottom:4px; }
+.aws-eye i{ font-style:normal; color:#B8C6D3; margin:0 3px; }
+.aws-name{ font-size:14px; font-weight:600; color:var(--text); line-height:1.4; }
+.aws-det{ margin-top:4px; font-size:12px; color:var(--text-faint); line-height:1.45; }
+.aws-table td.prc{ min-width:150px; font-weight:400; }
+.aws-price{ font-size:16px; font-weight:800; color:var(--text); }
+.aws-per{ margin-top:2px; font-size:11.5px; font-weight:500; color:var(--text-faint); }
+.aws-q{ width:72px; height:36px; border-radius:10px; font-size:13px; }
+.aws-add{ height:36px; margin-left:8px; padding:0 18px; border-radius:10px; font-size:13px; }
+.aws-depnote{ margin:0 0 12px; padding:12px 16px; border-radius:12px; font-size:13px; }
+.aws-pager{ margin:14px 2px 6px; }
+@media (max-width:1100px){ .aws-opts{ grid-template-columns:1fr 1fr; } .aws-opts label.sw{ grid-column:1 / -1; } }
+
 .aws-empty code{ background:var(--panel-2); padding:2px 6px; border-radius:6px; font-size:12px; }
 </style>
 
@@ -2948,8 +2988,9 @@ function awsRateRetry() {
 function awsSyncRate() {
   const el = document.getElementById('awsRateInfo'); if (!el) return;
   const l = aws.live;
-  el.innerHTML = l ? `<b>Exchange rate (USD to INR)</b> <span>${l.rate.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}</span><em>live rate${l.date ? ', ' + escapeHtml(l.date) : ''}, ${escapeHtml(l.source)}</em>`
-    : '<b>Exchange rate (USD to INR)</b> <em>not available yet, prices will appear once the server has it. The server is retrying, check its console for the reason.</em>';
+  el.title = l ? 'Live USD to INR rate' + (l.date ? ', ' + l.date : '') + ', ' + l.source : '';
+  el.innerHTML = l ? `<span>${l.rate.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> INR per USD` : '';
+  if (!l) el.innerHTML = '<em>Exchange rate not available yet, the server is retrying</em>';
 }
 
 /* ---- query ---- */
@@ -3007,21 +3048,23 @@ function awsStatusHtml() {
     <p class="aws-small">${escapeHtml(s.message || 'Starting')}${s.total ? ` (${pct}%)` : ''}</p></div>`;
 }
 function awsShellHtml() {
-  const s = aws.status || {}, tot = aws.svcs.reduce((a, x) => a + x.count, 0);
-  const pub = s.published ? new Date(s.published).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' }) : 'unknown';
+  const s = aws.status || {};
+  const pub = s.published ? new Date(s.published).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
   const opt = (v, l, cur) => `<option value="${v}"${cur === v ? ' selected' : ''}>${l}</option>`;
   const f = aws.f;
-  return `<div class="aws-bar"><div class="aws-meta"><b>${escapeHtml(s.regionName || 'Asia Pacific (Mumbai)')}</b> <span>${escapeHtml(s.region || 'ap-south-1')}</span><span>${tot.toLocaleString('en-IN')} prices from ${aws.svcs.length} services</span><span>On-Demand prices, INR</span><span class="aws-rate" id="awsRateInfo"></span><span>AWS price list of ${escapeHtml(pub)}</span>${s.phase === 'refreshing' ? '<span class="aws-live">Updating in the background</span>' : ''}</div></div>
-    <div class="aws-filters">
-      <label class="svc">Service<input id="awsSvc" list="awsSvcList" type="text" autocomplete="off" placeholder="All services (${aws.svcs.length}), type to find: EC2, S3, RDS, VPC" value="${escapeHtml(awsSvcLabel(f.svc))}"><datalist id="awsSvcList">${aws.svcs.map(x => `<option value="${escapeHtml(awsSvcLabel(x.id))}" label="${x.count.toLocaleString('en-IN')} prices"></option>`).join('')}</datalist></label>
-      <label>Type<select id="awsFam"></select></label>
-      <label class="grow">Search<input id="awsQ" type="search" placeholder="e.g. m5.xlarge linux, gp3, data transfer" autocomplete="off" value="${escapeHtml(f.q)}"></label>
-      <label class="chk"><span>Zero prices</span><span class="chk-row"><input type="checkbox" id="awsNz"${f.nz ? ' checked' : ''}> Hide zero-price rows</span></label>
-      <label>Sort by price<select id="awsSort">${opt('', 'As listed', f.sort)}${opt('asc', 'Low to high', f.sort)}${opt('desc', 'High to low', f.sort)}</select></label>
+  const sIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+  return `<div class="aws-top">
+      <div class="aws-search">${sIc}<input id="awsQ" type="search" placeholder="Search AWS prices, for example EC2 m5.xlarge Linux, S3, gp3, data transfer" autocomplete="off" value="${escapeHtml(f.q)}" aria-label="Search AWS prices"></div>
+      <div class="aws-opts">
+        <label class="svc"><span>Service</span><input id="awsSvc" list="awsSvcList" type="text" autocomplete="off" placeholder="All services, type to find (EC2, S3, RDS)" value="${escapeHtml(awsSvcLabel(f.svc))}"><datalist id="awsSvcList">${aws.svcs.map(x => `<option value="${escapeHtml(awsSvcLabel(x.id))}" label="${x.count.toLocaleString('en-IN')} prices"></option>`).join('')}</datalist></label>
+        <label><span>Type</span><select id="awsFam"></select></label>
+        <label><span>Sort by price</span><select id="awsSort">${opt('', 'As listed', f.sort)}${opt('asc', 'Low to high', f.sort)}${opt('desc', 'High to low', f.sort)}</select></label>
+        <label class="sw" title="AWS lists many zero-price placeholder rows"><input type="checkbox" id="awsNz"${f.nz ? ' checked' : ''}><i></i><span>Hide zero-price rows</span></label>
+      </div>
     </div>
+    <div class="aws-sub"><span>${escapeHtml(s.regionName || 'Asia Pacific (Mumbai)')}</span>${pub ? `<span>Price list of ${escapeHtml(pub)}</span>` : ''}<span class="aws-rate" id="awsRateInfo"></span>${s.phase === 'refreshing' ? '<span class="aws-live">Updating in the background</span>' : ''}</div>
     <div class="aws-depnote" id="awsDepNote" hidden></div>
-    <p class="aws-note">Prices are AWS list prices converted to INR at the live rate shown above. Hourly prices are shown per month (hourly price x 730 hours). Other units, such as per GB or per request, are shown as AWS lists them. Prices exclude tax. AWS also lists many zero-price placeholder rows (for example dedicated host reservations, where the charge is billed elsewhere, or free tiers). They are hidden unless you untick the box. Use <b>Add</b> on a row to put it in the quote, in the project you are working on. For items shown per month, the quantity is how many you run for a full month. For items priced per GB, per request or per hour of usage, the quantity is the expected monthly usage in that unit.</p>
-    <div class="aws-table-wrap"><table class="aws-table"><thead><tr><th>Service</th><th>Item</th><th>Details</th><th>Unit</th><th class="r">Price (INR)</th><th class="r">Add to quote</th></tr></thead><tbody id="awsBody"></tbody></table></div>
+    <div class="aws-table-wrap"><table class="aws-table"><thead><tr><th>Item</th><th class="r">Price (INR)</th><th class="r">Add to quote</th></tr></thead><tbody id="awsBody"></tbody></table></div>
     <div class="aws-pager"><span id="awsRange"></span><span><button type="button" class="aws-btn" id="awsPrev">Previous</button><button type="button" class="aws-btn" id="awsNext">Next</button></span></div>`;
 }
 function awsSvcLabel(id) {
@@ -3046,9 +3089,10 @@ function awsPaintTable() {
     const hourly = awsHourly(r.unit);
     const inr = aws.rate > 0 ? r.usd * aws.rate * (hourly ? AWS_HOURS : 1) : null;
     const tier = (r.from_r || r.to_r) ? `<div class="aws-tier">Tier: ${(r.from_r || 0).toLocaleString('en-IN')} to ${r.to_r == null ? 'no limit' : r.to_r.toLocaleString('en-IN')} ${escapeHtml(r.unit)}</div>` : '';
-    const unitTxt = hourly ? 'Month' : escapeHtml(r.unit);
-    return `<tr title="${escapeHtml(r.usage)}"><td class="svc">${escapeHtml(r.service)}<div class="aws-fam">${escapeHtml(r.family)}</div></td><td>${escapeHtml(awsDescr(r.descr))}${tier}</td><td class="det">${escapeHtml(r.details)}</td><td>${hourly ? '<span title="Hourly price x 730 hours">Month</span>' : escapeHtml(r.unit)}</td><td class="r">${inr == null ? '-' : awsFmt(inr, '₹')}</td><td class="r aws-addc">${inr == null ? '' : `<input type="number" class="aws-q" min="0" step="any" value="1"${awsOk ? '' : ' disabled'} aria-label="Quantity in ${unitTxt}" title="Quantity (${hourly ? 'number of units for a full month' : 'monthly usage in ' + unitTxt})"><button type="button" class="aws-add" data-aws-id="${r.id}"${awsOk ? '' : ' disabled title="Set this project\'s Deployment to Outpost + AWS to add AWS items"'}>Add</button>`}</td></tr>`;
-  }).join('') : `<tr><td colspan="6" class="aws-none">${aws.loading ? 'Loading prices' : 'No prices match these filters.'}</td></tr>`;
+    const unitTxt = hourly ? 'month' : escapeHtml(r.unit);
+    const eyebrow = [r.service, r.family].filter(Boolean).map(escapeHtml).join(' <i>/</i> ');
+    return `<tr title="${escapeHtml(r.usage)}"><td class="itm"><div class="aws-eye">${eyebrow}</div><div class="aws-name">${escapeHtml(awsDescr(r.descr))}</div>${r.details ? `<div class="aws-det">${escapeHtml(r.details)}</div>` : ''}${tier}</td><td class="r prc">${inr == null ? '-' : `<div class="aws-price">${awsFmt(inr, '₹')}</div><div class="aws-per">${hourly ? 'per month' : 'per ' + unitTxt}</div>`}</td><td class="r aws-addc">${inr == null ? '' : `<input type="number" class="aws-q" min="0" step="any" value="1"${awsOk ? '' : ' disabled'} aria-label="Quantity in ${unitTxt}" title="Quantity (${hourly ? 'number of units for a full month' : 'monthly usage in ' + unitTxt})"><button type="button" class="aws-add" data-aws-id="${r.id}"${awsOk ? '' : ' disabled title="Set this project\'s Deployment to Outpost + AWS to add AWS items"'}>Add</button>`}</td></tr>`;
+  }).join('') : `<tr><td colspan="3" class="aws-none">${aws.loading ? 'Loading prices' : 'No prices match these filters.'}</td></tr>`;
   const n = res.total || 0, more = res.capped ? '+' : '';
   document.getElementById('awsRange').textContent = aws.loading && !list.length ? 'Loading' : (n ? `Showing ${(from + 1).toLocaleString('en-IN')} to ${(from + list.length).toLocaleString('en-IN')} of ${n.toLocaleString('en-IN')}${more}` : '0 results');
   document.getElementById('awsPrev').disabled = aws.page === 0;
