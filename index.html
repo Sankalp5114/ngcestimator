@@ -2867,15 +2867,20 @@ function awsStopPoll() { if (aws.poll) { clearTimeout(aws.poll); aws.poll = null
 async function awsLoadRate() {
   try {
     const r = await awsApi('/api/aws/rate');
-    if (r && r.rate > 0) { aws.live = r; aws.rate = r.rate; }
-  } catch (e) {}
+    if (r && r.rate > 0) { aws.live = r; aws.rate = r.rate; aws.rateErr = ''; }
+  } catch (e) { aws.rateErr = e.message === 'No exchange rate available yet' ? '' : (e.message || ''); }
+  if (!aws.live) awsRateRetry();
   if (state.activeCategory === AWS_TAB && aws.shell) { awsSyncRate(); awsPaintTable(); }
+}
+function awsRateRetry() {
+  if (aws.rateTimer) return;
+  aws.rateTimer = setTimeout(() => { aws.rateTimer = null; if (!aws.live) awsLoadRate(); }, 20000);
 }
 function awsSyncRate() {
   const el = document.getElementById('awsRateInfo'); if (!el) return;
   const l = aws.live;
   el.innerHTML = l ? `<b>USD to INR</b> <span>${l.rate.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}</span><em>live rate${l.date ? ', ' + escapeHtml(l.date) : ''}, ${escapeHtml(l.source)}</em>`
-    : '<b>USD to INR</b> <em>rate not available yet, INR column is empty</em>';
+    : '<b>USD to INR</b> <em>rate not available yet, INR column is empty. The server is retrying, check its console for the reason.</em>';
 }
 
 /* ---- query ---- */

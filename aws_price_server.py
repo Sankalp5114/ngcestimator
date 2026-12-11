@@ -59,9 +59,13 @@ CREATE INDEX i_usd ON prices(usd);
 STATE = {"phase": "starting", "done": 0, "total": 0, "message": "", "updated": None, "published": None, "rows": 0, "services": 0}
 STATE_LOCK = threading.Lock()
 RATE = {"rate": None, "source": "", "date": "", "fetched": None}
+RATE_ERR = {"detail": ""}
+FALLBACK_RATE = {"value": None}
 RATE_SOURCES = [
     ("frankfurter.dev (European Central Bank)", "https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR", lambda j: (float(j["rates"]["INR"]), j.get("date", ""))),
     ("open.er-api.com", "https://open.er-api.com/v6/latest/USD", lambda j: (float(j["rates"]["INR"]), (j.get("time_last_update_utc") or "")[:16])),
+    ("currency-api (jsDelivr)", "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json", lambda j: (float(j["usd"]["inr"]), j.get("date", ""))),
+    ("currency-api (pages.dev)", "https://latest.currency-api.pages.dev/v1/currencies/usd.json", lambda j: (float(j["usd"]["inr"]), j.get("date", ""))),
 ]
 
 
@@ -81,9 +85,10 @@ def rate_loop(db_path, hours):
             time.sleep(min(3600, hours * 3600 - age))
             continue
         ok = False
+        errs = []
         for name, url, pick in RATE_SOURCES:
             try:
-                j = json.loads(http_get(url, tries=2))
+                j = json.loads(http_get(url, tries=1, timeout=10))
                 r, d = pick(j)
                 if 30 < r < 300:                       # sanity check
                     RATE.update(rate=round(r, 4), source=name, date=d, fetched=datetime.now(timezone.utc).isoformat(timespec="seconds"))
@@ -96,8 +101,14 @@ def rate_loop(db_path, hours):
                     break
             except Exception as e:
                 print(f"Rate source {name} failed: {e}", flush=True)
-        if not ok:
-            time.sleep(900)
+                errs.append(f"{name}: {e}")
+        if ok:
+            RATE_ERR["detail"] = ""
+        else:
+            RATE_ERR["detail"] = "; ".join(errs)[:400]
+            if FALLBACK_RATE["value"] and not RATE["rate"]:       # last resort set with --usd-inr, for servers that cannot reach any rate site
+                RATE.update(rate=FALLBACK_RATE["value"], source="fixed value set on the server (--usd-inr)", date="", fetched=datetime.now(timezone.utc).isoformat(timespec="seconds"))
+            time.sleep(300)
 
 
 def set_state(**kw):
@@ -116,12 +127,12 @@ def pretty_code(code):
     return re.sub(r"\s+", " ", s).strip()
 
 
-def http_get(url, stream=False, tries=4):
+def http_get(url, stream=False, tries=4, timeout=180):
     last = None
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "ngc-quote-builder-aws-price-server/1.0"})
-            resp = urllib.request.urlopen(req, timeout=180)
+            resp = urllib.request.urlopen(req, timeout=timeout)
             return resp if stream else resp.read()
         except urllib.error.HTTPError as e:
             if e.code in (403, 404):
@@ -129,7 +140,8 @@ def http_get(url, stream=False, tries=4):
             last = e
         except Exception as e:
             last = e
-        time.sleep(2 * (i + 1))
+        if i < tries - 1:
+            time.sleep(2 * (i + 1))
     raise last
 
 
@@ -505,7 +517,7 @@ def make_handler(db_path, html_path):
                     st["region"], st["regionName"] = REGION, REGION_NAME
                     return self.send(200, st)
                 if path == "/api/aws/rate":
-                    return self.send(200 if RATE["rate"] else 503, dict(RATE) if RATE["rate"] else {"error": "No exchange rate available yet"})
+                    return self.send(200 if RATE["rate"] else 503, dict(RATE) if RATE["rate"] else {"error": "No exchange rate available yet", "detail": RATE_ERR["detail"]})
                 if path.startswith("/api/aws/"):
                     if not os.path.exists(db_path):
                         return self.send(503, {"error": "The AWS price database is still being built. Try again shortly."})
@@ -535,10 +547,12 @@ def main():
     ap.add_argument("--db", default=os.path.join(HERE, "aws_prices.db"))
     ap.add_argument("--html", default=os.path.join(HERE, "index.html"), help="quote builder page to serve at /")
     ap.add_argument("--refresh-hours", type=float, default=24, help="rebuild the price database, and refresh the USD to INR rate, when older than this many hours (default 24 = daily)")
+    ap.add_argument("--usd-inr", type=float, default=None, help="only if this server cannot reach any exchange-rate website: a fixed rate to use as a last resort")
     ap.add_argument("--workers", type=int, default=3, help="parallel downloads")
     ap.add_argument("--region", default=REGION)
     ap.add_argument("--base", default=AWS_BASE, help=argparse.SUPPRESS)
     a = ap.parse_args()
+    FALLBACK_RATE["value"] = a.usd_inr
     threading.Thread(target=rate_loop, args=(a.db, a.refresh_hours), daemon=True).start()
     threading.Thread(target=refresher, args=(a.db, a.base, a.region, a.workers, a.refresh_hours), daemon=True).start()
     try:
