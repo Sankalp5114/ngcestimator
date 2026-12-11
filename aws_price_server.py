@@ -2,8 +2,7 @@
 """
 AWS Mumbai price server for the NGC Quote Builder.
 
-It downloads the public AWS Price List for the Mumbai region (ap-south-1) for EVERY service, On-Demand AND Reserved
-(1 yr / 3 yr, No / Partial / All Upfront, Standard / Convertible), keeps it in a local SQLite file, refreshes it
+It downloads the public AWS Price List for the Mumbai region (ap-south-1) for EVERY service, On-Demand prices, keeps it in a local SQLite file, refreshes it
 automatically, and serves it to the "AWS Mumbai" tab of the quote builder. Visitors just open the tab: they never
 download or upload anything.
 
@@ -24,7 +23,7 @@ API (all GET, JSON):
     /api/aws/status                 build progress, last update, AWS publication date
     /api/aws/services               every service with its price count
     /api/aws/families?service=ID    product types inside a service
-    /api/aws/prices?service=ID&family=&term=OnDemand|Reserved&lease=1yr|3yr&purchase=&class=&q=&sort=asc|desc&page=0&size=100
+    /api/aws/prices?service=ID&family=&nonzero=1&q=&sort=asc|desc&page=0&size=100
 """
 import argparse, csv, io, json, os, re, sqlite3, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -175,7 +174,7 @@ def ingest_service(base, code, offer, region, con, lock, sid):
             continue
         try:
             term = row[i_term]
-            if term not in ("OnDemand", "Reserved") or (i_cur is not None and row[i_cur] != "USD"):
+            if term != "OnDemand" or (i_cur is not None and row[i_cur] != "USD"):
                 continue
             price = float(row[i_price])
         except (ValueError, IndexError, TypeError):
@@ -259,12 +258,40 @@ def build_database(db_path, base, region, workers):
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     con.executemany("INSERT INTO meta VALUES (?,?)", [("region", region), ("regionName", REGION_NAME), ("updated", now), ("published", pub or ""), ("rows", str(rows))])
     con.commit(); con.close()
+    ensure_monthly(tmp)
     for i in range(10):                         # Windows can hold the old file briefly
         try:
             os.replace(tmp, db_path); break
         except PermissionError:
             time.sleep(1)
     return rows
+
+
+def ensure_ondemand_only(db_path):
+    """An older database may still hold Reserved rows. Only On-Demand prices are kept, so remove them once."""
+    con = sqlite3.connect(db_path, timeout=120)
+    n = con.execute("SELECT COUNT(*) FROM prices WHERE term<>'OnDemand'").fetchone()[0]
+    if n:
+        con.execute("DELETE FROM prices WHERE term<>'OnDemand'")
+        con.execute("UPDATE services SET count=(SELECT COUNT(*) FROM prices WHERE prices.s=services.id)")
+        con.execute("DELETE FROM services WHERE count=0")
+        rows = con.execute("SELECT COUNT(*) FROM prices").fetchone()[0]
+        con.execute("INSERT OR REPLACE INTO meta VALUES ('rows', ?)", (str(rows),))
+        con.commit()
+        print(f"Removed {n:,} Reserved rows, {rows:,} On-Demand prices kept.", flush=True)
+    con.close()
+
+
+def ensure_monthly(db_path):
+    """Adds an indexed 'monthly USD' column (hourly price x 730) so sorting by the monthly figure is instant.
+    Runs on a freshly built database, and once on an older database that does not have it yet."""
+    con = sqlite3.connect(db_path, timeout=120)
+    cols = [r[1] for r in con.execute("PRAGMA table_info(prices)")]
+    if "mo" not in cols:
+        con.execute("ALTER TABLE prices ADD COLUMN mo REAL")
+        con.execute("UPDATE prices SET mo = CASE WHEN lower(unit) IN ('hrs','hr','hours','hour') THEN usd*730 ELSE usd END")
+    con.execute("CREATE INDEX IF NOT EXISTS i_mo ON prices(mo)")
+    con.commit(); con.close()
 
 
 def read_meta(db_path):
@@ -280,6 +307,12 @@ def read_meta(db_path):
 
 def refresher(db_path, base, region, workers, refresh_hours):
     while True:
+        if os.path.exists(db_path):
+            try:
+                ensure_ondemand_only(db_path)
+                ensure_monthly(db_path)
+            except Exception as e:
+                print("Could not add the monthly price column:", e, flush=True)
         meta, nsvc = read_meta(db_path)
         age_h = None
         if meta and meta.get("updated"):
@@ -439,16 +472,8 @@ def q_prices(con, a):
         where.append("p.s=?"); args.append(int(sid))
     if one("family"):
         where.append("p.family=?"); args.append(one("family"))
-    if one("term") in ("OnDemand", "Reserved"):
-        where.append("p.term=?"); args.append(one("term"))
-    if one("lease") in ("1yr", "3yr"):
-        where.append("p.lease=?"); args.append(one("lease"))
-    if one("purchase") in ("No Upfront", "Partial Upfront", "All Upfront"):
-        where.append("p.purchase=?"); args.append(one("purchase"))
     if one("nonzero") == "1":
-        where.append("p.usd>0")          # AWS lists many $0.00 placeholder rows (dedicated host reservations, free tiers)
-    if one("class") in ("standard", "convertible"):
-        where.append("p.class=?"); args.append(one("class"))
+        where.append("p.mo>0")          # AWS lists many $0.00 placeholder rows (dedicated host reservations, free tiers)
     toks = [t for t in one("q").lower().split() if t][:8]
     if toks:
         svcs = [(r["id"], r["name"].lower(), tags_for(r["name"], r["code"])) for r in con.execute("SELECT id, name, code FROM services")]
@@ -466,7 +491,9 @@ def q_prices(con, a):
                 expr += " OR p.s IN (" + ",".join(str(i) for i in ids) + ")"
             where.append(expr + ")")
     w = (" WHERE " + " AND ".join(where)) if where else ""
-    order = {"asc": " ORDER BY p.usd ASC, p.id", "desc": " ORDER BY p.usd DESC, p.id"}.get(one("sort"), " ORDER BY p.id")
+    # sort by the monthly figure the page shows: hourly prices count x 730 (hours in a month)
+    mo = "p.mo"
+    order = {"asc": f" ORDER BY {mo} ASC, p.id", "desc": f" ORDER BY {mo} DESC, p.id"}.get(one("sort"), " ORDER BY p.id")
     try:
         size = max(1, min(200, int(one("size", "100"))))
         page = max(0, int(one("page", "0")))

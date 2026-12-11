@@ -404,6 +404,10 @@ a:hover{ color:var(--amber); }
 .qp-steps li::before{ content:counter(s); flex:none; width:24px; height:24px; border-radius:50%; background:var(--brand-50); color:var(--brand-2); font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; }
 .qp-steps b{ color:var(--text); font-weight:800; display:block; }
 
+.qp-group{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin:14px 0 2px; padding:7px 10px; border-radius:8px; background:var(--panel-2); font-size:12px; font-weight:800; color:var(--text); }
+.qp-group span{ font-size:11px; font-weight:600; color:var(--text-faint); }
+.qp-group.aws{ background:#FFF4EC; color:#B4490F; }
+.qp-group.aws span{ color:#B4490F; opacity:.8; }
 .qp-cat{ padding:14px 0 4px; }
 .qp-cat + .qp-cat{ border-top:1px dashed var(--line); }
 .qp-cat-title{ display:flex; align-items:center; gap:8px; font-size:11px; font-weight:800; color:var(--brand-2); text-transform:uppercase; letter-spacing:.09em; margin-bottom:2px; }
@@ -574,6 +578,7 @@ label.dep-row{ cursor:pointer; }
   .est-table .est-cat-sub td{ background:#D9E2F3; font-weight:700; color:#1F3F8F; }
   .est-table .est-cat-sub td.lbl{ text-align:right; }
   .est-table .est-cat-sub td.val{ text-align:center; }
+  .est-table .est-note-row td{ font-size:10px; color:#555; text-align:left; padding:6px 8px; }
   .est-table .est-proj td{ background:#EAF4FB; font-weight:800; color:#1F3F8F; font-size:12px; text-align:left; }
   .est-note{ margin-top:3px; font-size:9.5px; font-weight:700; color:#1F3F8F; }
   .est-table .est-sum td{ background:#fff; font-weight:700; color:#1F3F8F; }
@@ -803,6 +808,10 @@ label.dep-row{ cursor:pointer; }
 .aws-filters label{ display:flex; flex-direction:column; gap:4px; font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--text-faint); min-width:130px; }
 .aws-filters label.chk .chk-row{ display:flex; align-items:center; gap:7px; height:38px; font-size:13px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--text); white-space:nowrap; }
 .aws-filters label.chk input{ width:16px; height:16px; min-width:0; padding:0; accent-color:var(--brand); }
+.aws-addc{ white-space:nowrap; }
+.aws-q{ width:64px; height:30px; padding:0 6px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:12px; text-align:right; background:#fff; }
+.aws-add{ height:30px; margin-left:6px; padding:0 12px; border:0; border-radius:8px; background:var(--brand); color:#fff; font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+.aws-add:hover{ filter:brightness(1.08); }
 .aws-filters label.svc{ flex:1 1 300px; min-width:240px; }
 .aws-filters label.grow{ flex:1 1 220px; } .aws-filters select,.aws-filters input{ font:inherit; font-size:13px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--text); padding:8px 10px; border:1.5px solid var(--line); border-radius:10px; background:#fff; min-width:0; max-width:100%; }
 .aws-filters select:focus,.aws-filters input:focus{ outline:none; border-color:var(--brand); box-shadow:0 0 0 3px rgba(37,132,198,.15); }
@@ -1478,7 +1487,7 @@ function renderCatalog() {
     window.__lastCat = AWS_TAB;
     document.getElementById('catTitle').textContent = 'AWS Mumbai';
     document.getElementById('catIcon').innerHTML = ICONS.cloud;
-    document.getElementById('catBlurb').textContent = 'Reference prices for AWS services in Asia Pacific (Mumbai). For comparison only, nothing here is added to your quote.';
+    document.getElementById('catBlurb').textContent = 'AWS services in Asia Pacific (Mumbai), at On-Demand list prices. Use Add on any row to include it in your quote.';
     renderAws();
     return;
   }
@@ -1822,12 +1831,24 @@ function renderQuotePanel() {
   } else {
     const byCat = new Map();
     state.cart.forEach(l => { if (!byCat.has(l.category)) byCat.set(l.category,[]); byCat.get(l.category).push(l); });
-    const orderedCats = CONFIG.CATEGORY_ORDER.filter(c => byCat.has(c));
+    const orderedCats = [...CONFIG.CATEGORY_ORDER, AWS_CAT].filter(c => byCat.has(c));
+    const hasAws = byCat.has(AWS_CAT), hasNgc = orderedCats.some(c => c !== AWS_CAT);
+    const awsDate = (() => { const l = (byCat.get(AWS_CAT) || [])[0]; const p = l && l.aws && l.aws.published; return p ? new Date(p).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' }) : ''; })();
 
     const prevIds = window.__qpIds || new Set();
     body.innerHTML = orderedCats.map(cat => {
       const lines = byCat.get(cat);
       const linesHtml = lines.map(line => {
+        if (line.aws) {
+          const a = line.aws;
+          return `<div class="qp-line aws-line${prevIds.has(line.id) ? '' : ' is-new'}" data-id="${escapeHtml(line.id)}">
+          <div class="qp-line-info"><div class="qp-line-name">${escapeHtml(line.serviceName)}</div><div class="qp-line-plan">${escapeHtml(line.plan)}</div></div>
+          <div class="qp-line-right"><div class="qp-line-total">${money(line.qty * line.mrc)}</div>
+            <button class="qp-line-remove" data-role="cart-remove" title="Remove" aria-label="Remove ${escapeHtml(line.serviceName)}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+          <div class="qp-line-ctl"><div class="qp-stepper"><button type="button" data-role="cart-qty-dec" aria-label="Decrease quantity">&minus;</button><input type="number" min="0.001" step="any" value="${line.qty}" data-role="cart-qty" aria-label="Quantity"><button type="button" data-role="cart-qty-inc" aria-label="Increase quantity">+</button></div>
+            <span class="qp-unit">${a.hourly ? 'month(s)' : escapeHtml(a.unit)} &times; &#8377;${awsNum(line.mrc)}</span></div>
+        </div>`;
+        }
         const isSized = !!line.size;                                            // root volume: pick the size per instance (same dropdown as the popup)
         const isLockedQty = !isSized && line.autoContribs && line.autoContribs.length > 0; // other bundle rows: calculated, locked
         const isVMMain = !isSized && !isLockedQty && !line.auto && (line.serviceName === 'Virtual Machine' || NODE_ROLES[line.serviceName]); // VM / node picker lines: qty set only via the picker
@@ -1869,8 +1890,11 @@ function renderQuotePanel() {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           <div><b>${gap === 'worker' ? 'Worker' : 'Master'} node missing</b>A Kubernetes cluster needs both a master and a worker node. <button type="button" data-role="k8s-add" data-node="${gap}">Add a ${gap} node</button></div>
         </div>` : '';
-      return `<div class="qp-cat">
-        <div class="qp-cat-title"><span class="qp-cat-icon">${categoryIcon(cat)}</span>${escapeHtml(cat)}<span class="qp-cat-total">${money(subtotals.get(cat)||0)}</span></div>
+      const isAws = cat === AWS_CAT;
+      const head = (hasAws && hasNgc && cat === orderedCats[0]) ? `<div class="qp-group">Private cloud / Outpost<span>NGC rate card</span></div>` : '';
+      const awsHead = isAws ? `<div class="qp-group aws">Billed at AWS Mumbai rates<span>On-Demand list price${awsDate ? ', price list of ' + awsDate : ''}</span></div>` : '';
+      return `${head}${awsHead}<div class="qp-cat">
+        <div class="qp-cat-title"><span class="qp-cat-icon">${isAws ? ICONS.cloud : categoryIcon(cat)}</span>${escapeHtml(cat)}<span class="qp-cat-total">${money(subtotals.get(cat)||0)}</span></div>
         ${warnHtml}
         ${linesHtml}
       </div>`;
@@ -1917,6 +1941,7 @@ function renderQuotePanel() {
     const setQty = (id, v) => {
       const line = state.cart.find(l => l.id === id);
       if (!line) return;
+      if (line.aws) { line.qty = Math.max(0.001, Math.round((parseFloat(v) || 1) * 1000) / 1000); renderAll(); return; }
       line.qty = line.step > 1 ? snapQty(v, line.step) : Math.max(1, parseInt(v, 10) || 1);
       if (line.ha && line.qty < haMinOf(line)) { line.qty = haMinOf(line); showToast(`High availability needs at least ${line.qty} VMs. Switch it off to use fewer.`, 'err'); }
       recomputeAutoLines(); // rescale any dependents tied to this line's new quantity
@@ -1928,7 +1953,9 @@ function renderQuotePanel() {
     body.querySelectorAll('[data-role="cart-qty-dec"], [data-role="cart-qty-inc"]').forEach(b => {
       b.addEventListener('click', () => {
         const inp = b.parentElement.querySelector('input');
-        setQty(b.closest('.qp-line').dataset.id, (parseInt(inp.value, 10) || 1) + (b.dataset.role === 'cart-qty-inc' ? 1 : -1) * stepOf(state.cart.find(l => l.id === b.closest('.qp-line').dataset.id)));
+        const ln = state.cart.find(l => l.id === b.closest('.qp-line').dataset.id), dir = b.dataset.role === 'cart-qty-inc' ? 1 : -1;
+        if (ln && ln.aws) { const cur = parseFloat(inp.value) || 1; setQty(ln.id, cur + dir > 0 ? cur + dir : cur); return; }
+        setQty(b.closest('.qp-line').dataset.id, (parseInt(inp.value, 10) || 1) + dir * stepOf(ln));
       });
     });
   }
@@ -2729,7 +2756,7 @@ function buildPrintView() {
 
   // One block per project (only when there are several), then one block per service category:
   // SR NO and SERVICE CATEGORY span that category's rows.
-  let rows = '';
+  let rows = '', awsAny = false, awsRate = 0, awsRateDate = '';
   const parts = state.projects.filter(p => p.cart.length);
   const multi = parts.length > 1;
   if (parts.length === 0) {
@@ -2738,24 +2765,30 @@ function buildPrintView() {
   parts.forEach(p => {
     const byCat = new Map();
     p.cart.forEach(l => { if (!byCat.has(l.category)) byCat.set(l.category, []); byCat.get(l.category).push(l); });
-    const orderedCats = CONFIG.CATEGORY_ORDER.filter(c => byCat.has(c));
-    const catSubtotals = getCategorySubtotals(p.cart); // same figures as the on-screen quote panel
+    const orderedCats = [...CONFIG.CATEGORY_ORDER, AWS_CAT].filter(c => byCat.has(c));
+    const catSubtotals = getCategorySubtotals(p.cart);
+    const pHasAws = byCat.has(AWS_CAT), pHasNgc = orderedCats.some(c => c !== AWS_CAT); // same figures as the on-screen quote panel
     if (multi) rows += `<tr class="est-proj"><td colspan="${COLS}">Project: ${clean(p.name)} &middot; Region: ${clean(projRegion(p))}</td></tr>`;
     orderedCats.forEach((cat, ci) => {
       const lines = byCat.get(cat);
+      if (pHasAws && pHasNgc && ci === 0) rows += `<tr class="est-proj est-grp"><td colspan="${COLS}">Private cloud / Outpost (NGC rate card)</td></tr>`;
+      if (cat === AWS_CAT) { awsAny = true; const pb = lines[0].aws && lines[0].aws.published; rows += `<tr class="est-proj est-grp"><td colspan="${COLS}">AWS services (AWS Mumbai On-Demand list prices${pb ? ', price list of ' + clean(new Date(pb).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' })) : ''})</td></tr>`; }
       const span = lines.length + 1; // the category's lines plus its subtotal row
       lines.forEach((l, li) => {
         rows += '<tr>';
         if (li === 0) {
           rows += `<td class="c" rowspan="${span}">${ci + 1}</td><td rowspan="${span}">${escapeHtml(cat)}</td>`;
         }
+        if (l.aws) { awsRate = l.aws.rate; awsRateDate = l.aws.rateDate; }
+        const unitCell = l.aws ? `<td class="c">${l.aws.hourly ? awsNum(l.hrc) : '-'}</td>` : `<td class="c">${rate(l.hrc)}</td>`;
+        const mrcCell = l.aws ? awsNum(l.mrc) : num(l.mrc);
         rows += `<td>${clean(l.serviceName)}</td>`
               + `<td>${clean(l.plan)}${l.ha ? `<div class="est-note">High availability: Yes - ${l.qty} VMs of the same configuration</div>` : ''}</td>`
               + `<td class="c">${l.qty}</td>`
               + `<td class="c">${clean(l.uom)}</td>`
               + `<td class="c">0.00</td>`                    // OTC: the quote prices everything as recurring, so nothing is charged one-time
-              + `<td class="c">${num(l.mrc)}</td>`
-              + `<td class="c">${rate(l.hrc)}</td>`
+              + `<td class="c">${mrcCell}</td>`
+              + unitCell
               + `<td class="c">${num(l.qty * l.mrc)}</td>`
               + '</tr>';
       });
@@ -2795,6 +2828,7 @@ function buildPrintView() {
         </thead>
         <tbody>
           ${rows}
+          ${awsAny ? `<tr class="est-note-row"><td colspan="${COLS}">AWS services are priced at AWS Mumbai On-Demand list prices, converted to INR at ${awsRate ? awsNum(awsRate) : ''} per USD${awsRateDate ? ' (' + clean(awsRateDate) + ')' : ''}. Hourly prices are shown per month (hourly price x 730 hours). Usage-based items are estimated on the monthly quantity entered. Actual AWS charges may vary with usage and with AWS price changes.</td></tr>` : ''}
           ${sumRow('Subtotal (INR)', num(t.subtotal))}
           ${sumRow(`GST (${Math.round(CONFIG.GST_RATE * 100)}%)`, num(t.gst))}
           <tr class="est-grand"><td class="lbl" colspan="${COLS - 1}">Grand Total (INR)</td><td class="val">${num(t.grandTotal)}</td></tr>
@@ -2805,16 +2839,21 @@ function buildPrintView() {
 
 /* ======================== AWS MUMBAI REFERENCE PRICES ========================
    A display-only section. Prices come live from aws_price_server.py (the backend), which keeps every Mumbai (ap-south-1)
-   On-Demand and Reserved price of every AWS service in a database and refreshes it by itself. Nothing is uploaded or
-   fetched by the visitor, and nothing here touches the quote.
+   On-Demand price of every AWS service in a database and refreshes it by itself. Nothing is uploaded or
+   fetched by the visitor. A row can be added to the quote with its Add button: it becomes a line in the AWS Services block
+   of the active project, priced in INR at the moment it is added.
    The page and the server share one address by default. To host this page elsewhere, set AWS_API_BASE below to the
    server's address, for example 'https://prices.example.com'. */
 const AWS_API_BASE = (location.protocol === 'file:') ? 'http://localhost' : '';
 const AWS_TAB = 'AWS Mumbai';
+const AWS_CAT = 'AWS Services';          // the quote category that holds AWS lines
+const awsNum = v => awsFmt(v, '₹').slice(1);   // INR without the rupee sign, small prices keep their digits
 const AWS_PAGE = 100;
+const AWS_HOURS = 730;   /* hours in a month, used to turn hourly prices into monthly ones */
+const awsHourly = u => /^(hrs?|hours?)$/i.test(String(u || '').trim());
 const aws = {
   started: false, status: null, err: '', poll: null, svcs: [], fams: [], res: null, loading: false, seq: 0, shell: false, ctl: null,
-  f: { svc: '', family: '', term: '', lease: '', purchase: '', cls: '', q: '', sort: '', nz: true }, page: 0,
+  f: { svc: '', family: '', q: '', sort: '', nz: true }, page: 0,
   rate: 0, live: null
 };
 
@@ -2834,13 +2873,8 @@ function awsFmt(v, cur) {
   const digits = v >= 1 ? 2 : (v >= 0.01 ? 4 : (v >= 0.0001 ? 6 : 10));
   return cur + v.toLocaleString(cur === '₹' ? 'en-IN' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: digits });
 }
-function awsTermLabel(r) {
-  if (r.term !== 'Reserved') return 'On-Demand';
-  const lease = r.lease === '3yr' ? '3 yr' : r.lease === '1yr' ? '1 yr' : r.lease;
-  const cls = r.class ? r.class.charAt(0).toUpperCase() + r.class.slice(1) : '';
-  return ['Reserved', lease, r.purchase, cls].filter(Boolean).join(' · ');
-}
-
+/* AWS item descriptions often begin with their own dollar amount ("$0.1 per On Demand Linux ..."). Only INR is shown here. */
+function awsDescr(d) { return String(d || '').replace(/^\$[\d.,]+\s+(per\s+)?/i, '').replace(/^./, c => c.toUpperCase()); }
 /* ---- connection / build status ---- */
 async function awsCheck() {
   try {
@@ -2863,6 +2897,23 @@ async function awsCheck() {
 function awsStartPoll(ms) { awsStopPoll(); aws.poll = setTimeout(awsCheck, ms); }
 function awsStopPoll() { if (aws.poll) { clearTimeout(aws.poll); aws.poll = null; } }
 
+/* ---- add an AWS row to the quote of the active project ---- */
+function awsAddToQuote(r, qty) {
+  if (!(aws.rate > 0)) { showToast('The exchange rate is not available yet, so this item cannot be priced. Try again in a moment.', 'err'); return; }
+  const hourly = awsHourly(r.unit), id = 'aws:' + r.id;
+  const unitInr = r.usd * aws.rate * (hourly ? AWS_HOURS : 1);
+  qty = Math.round(qty * 1000) / 1000;
+  const hit = state.cart.find(l => l.id === id);
+  if (hit) hit.qty = Math.round((hit.qty + qty) * 1000) / 1000;
+  else state.cart.push({
+    id, category: AWS_CAT, serviceName: r.service, plan: awsDescr(r.descr) + (r.details ? ' (' + r.details + ')' : ''),
+    type: 'AWS', qty, uom: hourly ? 'Month' : r.unit, mrc: unitInr, hrc: hourly ? r.usd * aws.rate : 0, otc: 0,
+    aws: { usd: r.usd, rate: aws.rate, rateDate: aws.live ? aws.live.date : '', published: aws.status ? aws.status.published : '', hourly, unit: r.unit }
+  });
+  renderQuotePanel(); renderCartCount(); showEstimateNo();
+  showToast(`<b>${escapeHtml(r.service)}</b> added to ${addedToLabel()}`, 'add');
+}
+
 /* ---- live USD to INR rate (fetched and refreshed by the server, same schedule as the price database) ---- */
 async function awsLoadRate() {
   try {
@@ -2879,8 +2930,8 @@ function awsRateRetry() {
 function awsSyncRate() {
   const el = document.getElementById('awsRateInfo'); if (!el) return;
   const l = aws.live;
-  el.innerHTML = l ? `<b>USD to INR</b> <span>${l.rate.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}</span><em>live rate${l.date ? ', ' + escapeHtml(l.date) : ''}, ${escapeHtml(l.source)}</em>`
-    : '<b>USD to INR</b> <em>rate not available yet, INR column is empty. The server is retrying, check its console for the reason.</em>';
+  el.innerHTML = l ? `<b>Exchange rate (USD to INR)</b> <span>${l.rate.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}</span><em>live rate${l.date ? ', ' + escapeHtml(l.date) : ''}, ${escapeHtml(l.source)}</em>`
+    : '<b>Exchange rate (USD to INR)</b> <em>not available yet, prices will appear once the server has it. The server is retrying, check its console for the reason.</em>';
 }
 
 /* ---- query ---- */
@@ -2888,8 +2939,6 @@ function awsQuery() {
   const f = aws.f, p = new URLSearchParams();
   if (f.svc) p.set('service', f.svc);
   if (f.family) p.set('family', f.family);
-  if (f.term) p.set('term', f.term);
-  if (f.term === 'Reserved') { if (f.lease) p.set('lease', f.lease); if (f.purchase) p.set('purchase', f.purchase); if (f.cls) p.set('class', f.cls); }
   if (f.nz) p.set('nonzero', '1');
   if (f.q) p.set('q', f.q);
   if (f.sort) p.set('sort', f.sort);
@@ -2935,7 +2984,7 @@ function awsStatusHtml() {
   }
   const pct = s.total ? Math.round(100 * s.done / s.total) : 0;
   return `<div class="aws-empty"><div class="aws-empty-ic">${ICONS.cloud}</div><h2>Getting the latest AWS prices</h2>
-    <p>The server is downloading every AWS service price for Mumbai, On-Demand and Reserved. This happens once, and takes a few minutes. This page fills in automatically.</p>
+    <p>The server is downloading every AWS service price for Mumbai (On-Demand). This happens once, and takes a few minutes. This page fills in automatically.</p>
     <div class="aws-prog"><div class="aws-prog-bar" style="width:${pct}%"></div></div>
     <p class="aws-small">${escapeHtml(s.message || 'Starting')}${s.total ? ` (${pct}%)` : ''}</p></div>`;
 }
@@ -2944,20 +2993,16 @@ function awsShellHtml() {
   const pub = s.published ? new Date(s.published).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' }) : 'unknown';
   const opt = (v, l, cur) => `<option value="${v}"${cur === v ? ' selected' : ''}>${l}</option>`;
   const f = aws.f;
-  return `<div class="aws-bar"><div class="aws-meta"><b>${escapeHtml(s.regionName || 'Asia Pacific (Mumbai)')}</b> <span>${escapeHtml(s.region || 'ap-south-1')}</span><span>${tot.toLocaleString('en-IN')} prices from ${aws.svcs.length} services</span><span>On-Demand and Reserved, USD</span><span class="aws-rate" id="awsRateInfo"></span><span>AWS price list of ${escapeHtml(pub)}</span>${s.phase === 'refreshing' ? '<span class="aws-live">Updating in the background</span>' : ''}</div></div>
+  return `<div class="aws-bar"><div class="aws-meta"><b>${escapeHtml(s.regionName || 'Asia Pacific (Mumbai)')}</b> <span>${escapeHtml(s.region || 'ap-south-1')}</span><span>${tot.toLocaleString('en-IN')} prices from ${aws.svcs.length} services</span><span>On-Demand prices, INR</span><span class="aws-rate" id="awsRateInfo"></span><span>AWS price list of ${escapeHtml(pub)}</span>${s.phase === 'refreshing' ? '<span class="aws-live">Updating in the background</span>' : ''}</div></div>
     <div class="aws-filters">
       <label class="svc">Service<input id="awsSvc" list="awsSvcList" type="text" autocomplete="off" placeholder="All services (${aws.svcs.length}), type to find: EC2, S3, RDS, VPC" value="${escapeHtml(awsSvcLabel(f.svc))}"><datalist id="awsSvcList">${aws.svcs.map(x => `<option value="${escapeHtml(awsSvcLabel(x.id))}" label="${x.count.toLocaleString('en-IN')} prices"></option>`).join('')}</datalist></label>
       <label>Type<select id="awsFam"></select></label>
-      <label>Pricing<select id="awsTerm">${opt('', 'On-Demand and Reserved', f.term)}${opt('OnDemand', 'On-Demand', f.term)}${opt('Reserved', 'Reserved', f.term)}</select></label>
-      <label class="rsv"${f.term === 'Reserved' ? '' : ' hidden'}>Lease<select id="awsLease">${opt('', 'Any', f.lease)}${opt('1yr', '1 year', f.lease)}${opt('3yr', '3 years', f.lease)}</select></label>
-      <label class="rsv"${f.term === 'Reserved' ? '' : ' hidden'}>Payment<select id="awsPay">${opt('', 'Any', f.purchase)}${opt('No Upfront', 'No Upfront', f.purchase)}${opt('Partial Upfront', 'Partial Upfront', f.purchase)}${opt('All Upfront', 'All Upfront', f.purchase)}</select></label>
-      <label class="rsv"${f.term === 'Reserved' ? '' : ' hidden'}>Class<select id="awsCls">${opt('', 'Any', f.cls)}${opt('standard', 'Standard', f.cls)}${opt('convertible', 'Convertible', f.cls)}</select></label>
       <label class="grow">Search<input id="awsQ" type="search" placeholder="e.g. m5.xlarge linux, gp3, data transfer" autocomplete="off" value="${escapeHtml(f.q)}"></label>
-      <label class="chk"><span>Zero prices</span><span class="chk-row"><input type="checkbox" id="awsNz"${f.nz ? ' checked' : ''}> Hide $0.00 rows</span></label>
+      <label class="chk"><span>Zero prices</span><span class="chk-row"><input type="checkbox" id="awsNz"${f.nz ? ' checked' : ''}> Hide zero-price rows</span></label>
       <label>Sort by price<select id="awsSort">${opt('', 'As listed', f.sort)}${opt('asc', 'Low to high', f.sort)}${opt('desc', 'High to low', f.sort)}</select></label>
     </div>
-    <p class="aws-note">INR is a plain conversion at the live rate shown above, AWS itself bills in USD. Prices exclude tax. For Reserved rows, "Quantity" is the one-time upfront fee and "Hrs" is the hourly rate that applies during the lease. AWS also lists many $0.00 placeholder rows (for example dedicated host reservations, where the charge is billed elsewhere, or free tiers). They are hidden unless you untick the box. Nothing here is added to your quote.</p>
-    <div class="aws-table-wrap"><table class="aws-table"><thead><tr><th>Service</th><th>Item</th><th>Details</th><th>Pricing</th><th>Unit</th><th class="r">USD</th><th class="r">INR</th></tr></thead><tbody id="awsBody"></tbody></table></div>
+    <p class="aws-note">Prices are AWS list prices converted to INR at the live rate shown above. Hourly prices are shown per month (hourly price x 730 hours). Other units, such as per GB or per request, are shown as AWS lists them. Prices exclude tax. AWS also lists many zero-price placeholder rows (for example dedicated host reservations, where the charge is billed elsewhere, or free tiers). They are hidden unless you untick the box. Use <b>Add</b> on a row to put it in the quote, in the project you are working on. For items shown per month, the quantity is how many you run for a full month. For items priced per GB, per request or per hour of usage, the quantity is the expected monthly usage in that unit.</p>
+    <div class="aws-table-wrap"><table class="aws-table"><thead><tr><th>Service</th><th>Item</th><th>Details</th><th>Unit</th><th class="r">Price (INR)</th><th class="r">Add to quote</th></tr></thead><tbody id="awsBody"></tbody></table></div>
     <div class="aws-pager"><span id="awsRange"></span><span><button type="button" class="aws-btn" id="awsPrev">Previous</button><button type="button" class="aws-btn" id="awsNext">Next</button></span></div>`;
 }
 function awsSvcLabel(id) {
@@ -2976,11 +3021,12 @@ function awsPaintTable() {
   const body = document.getElementById('awsBody'); if (!body) return;
   const res = aws.res || { total: 0, rows: [] }, from = aws.page * AWS_PAGE, list = res.rows || [];
   body.innerHTML = list.length ? list.map(r => {
-    const inr = aws.rate > 0 ? r.usd * aws.rate : null;
+    const hourly = awsHourly(r.unit);
+    const inr = aws.rate > 0 ? r.usd * aws.rate * (hourly ? AWS_HOURS : 1) : null;
     const tier = (r.from_r || r.to_r) ? `<div class="aws-tier">Tier: ${(r.from_r || 0).toLocaleString('en-IN')} to ${r.to_r == null ? 'no limit' : r.to_r.toLocaleString('en-IN')} ${escapeHtml(r.unit)}</div>` : '';
-    const rsv = r.term === 'Reserved';
-    return `<tr title="${escapeHtml(r.usage)}"><td class="svc">${escapeHtml(r.service)}<div class="aws-fam">${escapeHtml(r.family)}</div></td><td>${escapeHtml(r.descr)}${tier}</td><td class="det">${escapeHtml(r.details)}</td><td><span class="aws-pill${rsv ? ' rsv' : ''}">${escapeHtml(awsTermLabel(r))}</span></td><td>${escapeHtml(r.unit)}</td><td class="r">${awsFmt(r.usd, '$')}</td><td class="r">${inr == null ? '-' : awsFmt(inr, '₹')}</td></tr>`;
-  }).join('') : `<tr><td colspan="7" class="aws-none">${aws.loading ? 'Loading prices' : 'No prices match these filters.'}</td></tr>`;
+    const unitTxt = hourly ? 'Month' : escapeHtml(r.unit);
+    return `<tr title="${escapeHtml(r.usage)}"><td class="svc">${escapeHtml(r.service)}<div class="aws-fam">${escapeHtml(r.family)}</div></td><td>${escapeHtml(awsDescr(r.descr))}${tier}</td><td class="det">${escapeHtml(r.details)}</td><td>${hourly ? '<span title="Hourly price x 730 hours">Month</span>' : escapeHtml(r.unit)}</td><td class="r">${inr == null ? '-' : awsFmt(inr, '₹')}</td><td class="r aws-addc">${inr == null ? '' : `<input type="number" class="aws-q" min="0" step="any" value="1" aria-label="Quantity in ${unitTxt}" title="Quantity (${hourly ? 'number of units for a full month' : 'monthly usage in ' + unitTxt})"><button type="button" class="aws-add" data-aws-id="${r.id}">Add</button>`}</td></tr>`;
+  }).join('') : `<tr><td colspan="6" class="aws-none">${aws.loading ? 'Loading prices' : 'No prices match these filters.'}</td></tr>`;
   const n = res.total || 0, more = res.capped ? '+' : '';
   document.getElementById('awsRange').textContent = aws.loading && !list.length ? 'Loading' : (n ? `Showing ${(from + 1).toLocaleString('en-IN')} to ${(from + list.length).toLocaleString('en-IN')} of ${n.toLocaleString('en-IN')}${more}` : '0 results');
   document.getElementById('awsPrev').disabled = aws.page === 0;
@@ -3019,18 +3065,16 @@ function awsWire(v) {
   });
   svcIn.addEventListener('focus', () => { svcIn.select(); });
   v.querySelector('#awsFam').addEventListener('change', e => { aws.f.family = e.target.value; awsRefetch(); });
-  v.querySelector('#awsTerm').addEventListener('change', e => {
-    aws.f.term = e.target.value;
-    if (aws.f.term !== 'Reserved') { aws.f.lease = aws.f.purchase = aws.f.cls = ''; v.querySelectorAll('#awsLease,#awsPay,#awsCls').forEach(s => { s.value = ''; }); }
-    v.querySelectorAll('label.rsv').forEach(l => { l.hidden = aws.f.term !== 'Reserved'; });
-    awsRefetch();
-  });
-  v.querySelector('#awsLease').addEventListener('change', e => { aws.f.lease = e.target.value; awsRefetch(); });
-  v.querySelector('#awsPay').addEventListener('change', e => { aws.f.purchase = e.target.value; awsRefetch(); });
-  v.querySelector('#awsCls').addEventListener('change', e => { aws.f.cls = e.target.value; awsRefetch(); });
   v.querySelector('#awsNz').addEventListener('change', e => { aws.f.nz = e.target.checked; awsRefetch(); });
   v.querySelector('#awsSort').addEventListener('change', e => { aws.f.sort = e.target.value; awsRefetch(); });
   v.querySelector('#awsQ').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { aws.f.q = e.target.value.trim(); awsRefetch(); }, 300); });
+  v.querySelector('#awsBody').addEventListener('click', e => {
+    const b = e.target.closest('.aws-add'); if (!b) return;
+    const row = (aws.res.rows || []).find(r => String(r.id) === b.dataset.awsId); if (!row) return;
+    const q = parseFloat(b.parentElement.querySelector('.aws-q').value);
+    if (!(q > 0)) { showToast('Enter a quantity above zero', 'err'); return; }
+    awsAddToQuote(row, q);
+  });
   v.querySelector('#awsPrev').addEventListener('click', () => { if (aws.page > 0) { aws.page--; awsFetch(); v.scrollIntoView({ block: 'start' }); } });
   v.querySelector('#awsNext').addEventListener('click', () => { aws.page++; awsFetch(); v.scrollIntoView({ block: 'start' }); });
 }
