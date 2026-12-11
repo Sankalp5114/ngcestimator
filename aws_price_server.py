@@ -15,7 +15,7 @@ No AWS account or keys. The first start builds the database (a few minutes, a fe
 the tab shows a progress bar meanwhile. Later starts reuse the database and refresh it in the background,
 swapping in the new one only when it is complete, so the tab never goes blank.
 
-It also serves the quote builder page itself from the same folder (NGC_Quote_Builder_Yntraa.html), so the page and
+It also serves the quote builder page itself from the same folder (index.html), so the page and
 the API share one address. To host the page elsewhere, set AWS_API_BASE near the top of the page's script to this
 server's address; CORS is enabled.
 
@@ -373,7 +373,7 @@ def main():
     ap.add_argument("--port", type=int, default=8080)
     ap.add_argument("--host", default="0.0.0.0", help="use 127.0.0.1 to allow only this computer")
     ap.add_argument("--db", default=os.path.join(HERE, "aws_prices.db"))
-    ap.add_argument("--html", default=os.path.join(HERE, "NGC_Quote_Builder_Yntraa.html"), help="quote builder page to serve at /")
+    ap.add_argument("--html", default=os.path.join(HERE, "index.html"), help="quote builder page to serve at /")
     ap.add_argument("--refresh-hours", type=float, default=168, help="rebuild the price database when older than this (default 168 = weekly)")
     ap.add_argument("--workers", type=int, default=3, help="parallel downloads")
     ap.add_argument("--region", default=REGION)
