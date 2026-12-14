@@ -426,6 +426,7 @@ a:hover{ color:var(--amber); }
 .qp-line-total{ font-size:13px; font-weight:800; color:var(--text); font-variant-numeric:tabular-nums; padding-top:1px; text-align:right; }
 .qp-line-remove{ width:24px; height:24px; border-radius:50%; background:transparent; color:var(--text-faint); display:flex; align-items:center; justify-content:center; transition:background .12s, color .12s; }
 .qp-line-remove:hover{ background:rgba(220,38,38,.1); color:var(--red); }
+.qp-line-dup:hover{ background:var(--brand-50); color:var(--brand-2); }
 .qp-line-remove-spacer{ width:24px; height:24px; }
 .qp-line-ctl{ grid-column:1 / -1; display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; font-size:12px; color:var(--text-dim); }
 .qp-unit{ font-variant-numeric:tabular-nums; }
@@ -883,6 +884,31 @@ label.dep-row{ cursor:pointer; }
 .aws-back{ display:flex; align-items:center; gap:12px; margin-bottom:12px; } .aws-back span{ font-size:17px; font-weight:800; color:var(--text); }
 @media (max-width:1100px){ .aws-cards{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:640px){ .aws-cards{ grid-template-columns:1fr; } }
+
+/* Disaster recovery */
+.qp-dr{ display:flex; align-items:center; gap:6px; margin-top:6px; font-size:10px; color:var(--text-faint); flex-wrap:wrap; grid-column:1/-1; }
+.qp-dr > span{ text-transform:uppercase; letter-spacing:.05em; font-weight:700; }
+.qp-dr select{ font:inherit; font-size:10.5px; font-weight:600; color:var(--text-sub); background:#fff; border:1px solid var(--line); border-radius:6px; padding:2px 20px 2px 6px; cursor:pointer; }
+.qp-dr.on select[data-role="cart-dr"]{ border-color:var(--brand); color:var(--brand-2); background:var(--brand-50); }
+.dr-tag{ background:#E8F0FB; color:#1F3F8F; }
+
+/* Collapsible estimate: categories, items with their included rows */
+.qp-cat-title{ cursor:pointer; user-select:none; border-radius:8px; }
+.qp-cat-title:hover{ background:var(--panel-2); }
+.qp-cat-title:focus-visible{ outline:2px solid var(--brand); outline-offset:2px; }
+.qp-chev{ flex:none; color:var(--text-faint); transition:transform .18s; }
+.qp-cat.shut > .qp-cat-title .qp-chev{ transform:rotate(-90deg); }
+.qp-cat.shut > .qp-cat-body{ display:none; }
+.qp-entry{ border-bottom:1px solid var(--line-soft); }
+.qp-entry > .qp-line{ border-bottom:0; }
+.qp-sub-toggle{ display:flex; align-items:center; gap:7px; width:100%; margin:0 0 8px; padding:6px 10px; font:inherit; font-size:11.5px; font-weight:700; color:var(--text-sub); background:var(--panel-2); border:0; border-radius:8px; cursor:pointer; }
+.qp-sub-toggle:hover{ background:var(--brand-50); color:var(--brand-2); }
+.qp-sub-toggle strong{ margin-left:auto; font-variant-numeric:tabular-nums; color:var(--text); }
+.qp-entry.shut > .qp-sub-toggle .qp-chev{ transform:rotate(-90deg); }
+.qp-entry.shut > .qp-sub-body{ display:none; }
+.qp-sub-inner{ margin:0 0 8px 8px; padding-left:10px; border-left:2px solid var(--brand-100); }
+.qp-sub-inner .qp-line:last-child{ border-bottom:0; }
+.qp-sub-inner .aws-child{ margin-left:0; border-left:0; padding-left:0; }
 /* EC2 configurator */
 .aws-price small{ font-size:11.5px; font-weight:600; color:var(--text-faint); margin-right:2px; }
 .aws-cfg{ background:#fff !important; color:var(--brand-2) !important; border:1.5px solid var(--brand) !important; }
@@ -1622,7 +1648,7 @@ function paintCardPrice(card) {
   const sel = card._sel;
   if (!card.classList.contains('open') || !sel) { if (card._collapsedPrice != null) area.innerHTML = card._collapsedPrice; return; }
   area.innerHTML = sel.free
-    ? '<span class="pc-from">Your selection</span><div class="pc-mrc">Free</div>'
+    ? `<span class="pc-from">Your selection</span><div class="pc-mrc">${money(0)}<span class="pc-mrc-label"> /mo</span></div>`
     : `<span class="pc-from">Your selection</span><div class="pc-mrc">${money(sel.mrc)}<span class="pc-mrc-label"> /mo</span></div>${sel.hrc ? `<div class="pc-hrc">${hrcFmt(sel.hrc)} /hr</div><div class="pc-hrc pc-730">1 month = 730 hours</div>` : ''}`;
 }
 function initCardPrice(card) {
@@ -1721,7 +1747,7 @@ function renderCatalogInner() {
     const minMrc = Math.min(...plans.map(p => p.mrc));
     const maxMrc = Math.max(...plans.map(p => p.mrc));
     const isRange = plans.length > 1 && minMrc !== maxMrc;
-    const priceDisplay = (plans.length === 1 && isFree) ? 'Free' : money(minMrc);
+    const priceDisplay = money(minMrc);
 
     card.innerHTML = `
       <div class="pc-header">
@@ -1736,9 +1762,9 @@ function renderCatalogInner() {
           </div>
         </div>
         <div class="pc-desc" data-role="desc">${escapeHtml(p0.intro)}</div>
-        <div class="pc-price-area ${(plans.length===1 && isFree)?'free':''}">
+        <div class="pc-price-area">
           ${isRange ? '<span class="pc-from">from</span>' : ''}
-          <div class="pc-mrc">${escapeHtml(priceDisplay)}<span class="pc-mrc-label">${(plans.length===1 && isFree)?'':' /mo'}</span></div>
+          <div class="pc-mrc">${escapeHtml(priceDisplay)}<span class="pc-mrc-label"> /mo</span></div>
           ${(plans.length === 1 && p0.hrc) ? `<div class="pc-hrc">${hrcFmt(p0.hrc)}/hr</div>` : ''}
         </div>
         <button class="pc-teaser-btn" data-role="teaser-add" type="button">
@@ -1760,11 +1786,11 @@ function renderCatalogInner() {
             ? `<div class="plan-chips" data-role="plan-chips">${plans.map((pl,i) => {
                 const chipFree = pl.mrc === 0;
                 return `<button class="plan-chip ${i===0?'selected':''}" data-idx="${i}">
-                  ${escapeHtml(pl.plan)}<span class="chip-price ${chipFree?'free':''}">${chipFree ? 'Free' : money(pl.mrc)+'/mo'+(pl.step ? ' per GB' : '')}</span>
+                  ${escapeHtml(pl.plan)}<span class="chip-price ${chipFree?'free':''}">${money(pl.mrc)+'/mo'+(pl.step ? ' per GB' : '')}</span>
                 </button>`;
               }).join('')}</div>`
             : `<div class="plan-select-wrap">
-                <select class="plan-select" data-role="plan-select">${plans.map((pl,i) => `<option value="${i}">${escapeHtml(pl.plan)} - ${pl.mrc===0?'Free':money(pl.mrc)+'/mo'+(pl.step ? ' per GB' : '')}</option>`).join('')}</select>
+                <select class="plan-select" data-role="plan-select">${plans.map((pl,i) => `<option value="${i}">${escapeHtml(pl.plan)} - ${money(pl.mrc)+'/mo'+(pl.step ? ' per GB' : '')}</option>`).join('')}</select>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
               </div>`
           }
@@ -1808,7 +1834,7 @@ function renderCatalogInner() {
       const q = Math.max(1, parseInt(qtyInput.value, 10) || 1);
       const free = p.mrc === 0 && p.hrc === 0;
       selEl.innerHTML = free
-        ? '<span class="v">Free</span>'
+        ? `<span class="v">${money(0)}</span><span class="pc-mrc-label"> /mo</span>`
         : `<span class="v">${money(p.mrc * q)}</span><span class="pc-mrc-label"> /mo</span>${p.hrc ? `<span class="s">${hrcFmt(p.hrc * q)} /hr</span>` : ''}`;
       card._sel = { mrc: p.mrc * q, hrc: p.hrc * q, free }; paintCardPrice(card);
     }
@@ -1955,7 +1981,14 @@ function renderCatalogInner() {
   }
 }
 
+const DR_GROUP = 'DR services';
+// Duplicate: only on main items (not bundled rows, DR copies or the DR items); lines are pooled by plan, so a duplicate doubles the line and its included rows follow
+const canDup = l => !l.auto && !l.drd && !l.drOf && !l.drKey && !(l.aws && (l.aws.parent || l.aws.shared));
+const DUP_BTN = '<button class="qp-line-remove qp-line-dup" data-role="cart-dup" title="Duplicate this item" aria-label="Duplicate this item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button>';
+const DR_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z"/></svg>';
+const qpShutCats = new Set([DR_GROUP]), qpOpenEntries = new Set();     // categories the user collapsed (DR services starts collapsed) / bundles the user opened (start collapsed)
 function renderQuotePanel() {
+  syncDR();
   const body = document.getElementById('quoteBody');
   const subtotals = getCategorySubtotals();
 
@@ -1983,16 +2016,17 @@ function renderQuotePanel() {
       if (tab) tab.click();
     }));
   } else {
-    const byCat = new Map();
-    state.cart.forEach(l => { if (!byCat.has(l.category)) byCat.set(l.category,[]); byCat.get(l.category).push(l); });
+    const byCat = new Map(), drSvc = [];
+    state.cart.forEach(l => { if (l.drKey) { drSvc.push(l); return; } if (!byCat.has(l.category)) byCat.set(l.category,[]); byCat.get(l.category).push(l); });
     const orderedCats = [...CONFIG.CATEGORY_ORDER, AWS_CAT].filter(c => byCat.has(c));
     const hasAws = byCat.has(AWS_CAT), hasNgc = orderedCats.some(c => c !== AWS_CAT);
     const awsDate = (() => { const l = (byCat.get(AWS_CAT) || [])[0]; const p = l && l.aws && l.aws.published; return p ? new Date(p).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' }) : ''; })();
 
     const prevIds = window.__qpIds || new Set();
+    if (drSvc.length) { byCat.set(DR_GROUP, drSvc); orderedCats.push(DR_GROUP); }       // the replication items of a DR project: one collapsed section at the bottom
     body.innerHTML = orderedCats.map(cat => {
       const lines = byCat.get(cat);
-      const linesHtml = lines.map(line => {
+      const lineHtmlFn = (line) => {
         if (line.aws && (line.aws.parent || line.aws.shared)) {
           const a = line.aws;
           return `<div class="qp-line aws-line aws-child${a.shared ? ' aws-shared' : ''}${prevIds.has(line.id) ? '' : ' is-new'}" data-id="${escapeHtml(line.id)}">
@@ -2006,16 +2040,17 @@ function renderQuotePanel() {
           return `<div class="qp-line aws-line${prevIds.has(line.id) ? '' : ' is-new'}" data-id="${escapeHtml(line.id)}">
           <div class="qp-line-info"><div class="qp-line-name">${escapeHtml(line.serviceName)}</div><div class="qp-line-plan">${escapeHtml(line.plan)}</div></div>
           <div class="qp-line-right"><div class="qp-line-total">${money(line.qty * line.mrc)}</div>
-            <button class="qp-line-remove" data-role="cart-remove" title="Remove" aria-label="Remove ${escapeHtml(line.serviceName)}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+            ${canDup(line) ? DUP_BTN : ''}<button class="qp-line-remove" data-role="cart-remove" title="Remove" aria-label="Remove ${escapeHtml(line.serviceName)}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
           <div class="qp-line-ctl"><div class="qp-stepper"><button type="button" data-role="cart-qty-dec" aria-label="Decrease quantity">&minus;</button><input type="number" min="0.001" step="any" value="${line.qty}" data-role="cart-qty" aria-label="Quantity"><button type="button" data-role="cart-qty-inc" aria-label="Increase quantity">+</button></div>
             <span class="qp-unit">${a.hourly ? 'month(s)' : escapeHtml(a.unit)} &times; &#8377;${awsNum(line.mrc)}</span></div>
         </div>`;
         }
         const isSized = !!line.size;                                            // root volume: pick the size per instance (same dropdown as the popup)
-        const isLockedQty = !isSized && line.autoContribs && line.autoContribs.length > 0; // other bundle rows: calculated, locked
-        const isVMMain = !isSized && !isLockedQty && !line.auto && (line.serviceName === 'Virtual Machine' || NODE_ROLES[line.serviceName]); // VM / node picker lines: qty set only via the picker
-        const isBundleRow = isSized || isLockedQty;                             // mandatory with its main item: leaves only with it
-        const lockTip = 'Quantity is auto-calculated from the linked item(s) - change their quantity to update this';
+        const isDrMain = !!line.drOf, isDrLine = !!line.drKey;
+        const isLockedQty = !isSized && ((line.autoContribs && line.autoContribs.length > 0) || isDrMain || line.drKey === 'host'); // other bundle rows: calculated, locked
+        const isVMMain = !isSized && !isLockedQty && !line.auto && !line.drd && (line.serviceName === 'Virtual Machine' || NODE_ROLES[line.serviceName]); // VM / node picker lines: qty set only via the picker
+        const isBundleRow = isSized || (isLockedQty && !isDrMain) || isDrLine;   // mandatory with its main item: leaves only with it
+        const lockTip = isDrMain ? 'This DR copy follows the original item. Change the original to update it, or remove the copy to switch DR off for it.' : 'Quantity is auto-calculated from the linked item(s) - change their quantity to update this';
         const vmTip = 'VM quantity depends on the vCPU / RAM / count you picked. To change it, remove this VM and add it again from the picker.';
         const lockIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>';
         let ctl;
@@ -2033,19 +2068,33 @@ function renderQuotePanel() {
         return `
         <div class="qp-line${prevIds.has(line.id) ? '' : ' is-new'}" data-id="${escapeHtml(line.id)}">
           <div class="qp-line-info">
-            <div class="qp-line-name">${escapeHtml(line.serviceName)}${line.auto?'<span class="auto-tag">auto</span>':''}</div>
+            <div class="qp-line-name">${escapeHtml(line.serviceName)}${line.auto?'<span class="auto-tag">auto</span>':''}${isDrMain ? '<span class="auto-tag dr-tag">DR copy</span>' : ''}</div>
             <div class="qp-line-plan">${escapeHtml(line.plan)}</div>
           </div>
           <div class="qp-line-right">
             <div class="qp-line-total">${money(line.qty*line.mrc)}</div>
-            ${isBundleRow
+            ${isBundleRow ? '' : DUP_BTN}${isBundleRow
               ? `<span class="qp-line-remove-spacer" title="Mandatory with its main item - remove the main item to remove this"></span>`
               : `<button class="qp-line-remove" data-role="cart-remove" title="Remove" aria-label="Remove ${escapeHtml(line.serviceName)}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`}
           </div>
           <div class="qp-line-ctl">${ctl}</div>
           ${haCapable(line) ? `<div class="qp-ha${line.ha ? ' on' : ''}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 11l7-4M8.5 13l7 4"/></svg><span>High availability</span><select data-role="cart-ha" aria-label="Is high availability required for this database"><option value="0"${line.ha ? '' : ' selected'}>No</option><option value="1"${line.ha ? ' selected' : ''}>Yes (min. ${haMinOf(line)} VMs)</option></select></div>` : ''}
+          ${drHtml(line)}
         </div>`;
+      };
+      // Entries: each main item with its bundled rows (OS licence, root disk, ...) folded under "N included items"
+      const cartIds = new Set(state.cart.map(l => l.id)), inCat = new Set(lines.map(l => l.id)), kids = new Map(), mains = [];
+      const parentOf = l => (l.aws && l.aws.parent) ? l.aws.parent : (l.autoContribs && l.autoContribs.length ? (l.autoContribs.find(c => cartIds.has(c.parentId)) || {}).parentId : null);
+      lines.forEach(l => { const pid = parentOf(l); if (pid && pid !== l.id && inCat.has(pid)) { if (!kids.has(pid)) kids.set(pid, []); kids.get(pid).push(l); } else mains.push(l); });
+      const linesHtml = mains.map(m => {
+        const ks = kids.get(m.id) || [], first = lineHtmlFn(m);
+        if (!ks.length) return `<div class="qp-entry" data-eid="${escapeHtml(m.id)}">${first}</div>`;
+        const shut = !qpOpenEntries.has(m.id), subTotal = ks.reduce((t, l) => t + l.qty * l.mrc, 0);
+        return `<div class="qp-entry${shut ? ' shut' : ''}" data-eid="${escapeHtml(m.id)}">${first}
+          <button type="button" class="qp-sub-toggle" data-role="entry-toggle" aria-expanded="${shut ? 'false' : 'true'}"><svg class="qp-chev" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg><span>${ks.length} included ${ks.length === 1 ? 'item' : 'items'}</span><strong>${money(subTotal)}</strong></button>
+          <div class="qp-sub-body"><div class="qp-sub-inner">${ks.map(lineHtmlFn).join('')}</div></div></div>`;
       }).join('');
+      const shutCat = qpShutCats.has(cat);
 
       const gap = cat === 'Container Services' ? clusterGap() : null;
       const warnHtml = gap ? `<div class="qp-warn" role="alert">
@@ -2055,16 +2104,30 @@ function renderQuotePanel() {
       const isAws = cat === AWS_CAT;
       const head = (hasAws && hasNgc && cat === orderedCats[0]) ? `<div class="qp-group">Private cloud<span>NGC rate card</span></div>` : '';
       const awsHead = isAws ? `<div class="qp-group aws">Billed at AWS Mumbai rates<span>On-Demand list price${awsDate ? ', price list of ' + awsDate : ''}</span></div>` : '';
-      return `${head}${awsHead}<div class="qp-cat">
-        <div class="qp-cat-title"><span class="qp-cat-icon">${isAws ? ICONS.cloud : categoryIcon(cat)}</span>${escapeHtml(cat)}<span class="qp-cat-total">${money(subtotals.get(cat)||0)}</span></div>
-        ${warnHtml}
-        ${linesHtml}
+      const catIcon = cat === DR_GROUP ? DR_ICON : (isAws ? ICONS.cloud : categoryIcon(cat));
+      return `${head}${awsHead}<div class="qp-cat${shutCat ? ' shut' : ''}" data-cat="${escapeHtml(cat)}">
+        <div class="qp-cat-title" role="button" tabindex="0" data-role="cat-toggle" aria-expanded="${shutCat ? 'false' : 'true'}"><span class="qp-cat-icon">${catIcon}</span>${escapeHtml(cat)}<span class="qp-cat-total">${money(lines.reduce((t, l) => t + l.qty * l.mrc, 0))}</span><svg class="qp-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div>
+        <div class="qp-cat-body">${warnHtml}${linesHtml}</div>
       </div>`;
     }).join('');
 
+    body.querySelectorAll('[data-role="cat-toggle"]').forEach(h => {
+      const tog = () => { const c = h.closest('.qp-cat'), name = c.dataset.cat; c.classList.toggle('shut'); const shut = c.classList.contains('shut'); h.setAttribute('aria-expanded', String(!shut)); shut ? qpShutCats.add(name) : qpShutCats.delete(name); queueFit(); };
+      h.addEventListener('click', tog); h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } });
+    });
+    body.querySelectorAll('[data-role="entry-toggle"]').forEach(b => b.addEventListener('click', () => {
+      const en = b.closest('.qp-entry'), id = en.dataset.eid; en.classList.toggle('shut'); const shut = en.classList.contains('shut');
+      b.setAttribute('aria-expanded', String(!shut)); shut ? qpOpenEntries.delete(id) : qpOpenEntries.add(id); queueFit();
+    }));
+    body.querySelectorAll('[data-role="cart-dup"]').forEach(btn => btn.addEventListener('click', () => {
+      const ln = state.cart.find(l => l.id === btn.closest('.qp-line').dataset.id); if (!ln) return;
+      ln.qty = Math.round(ln.qty * 2 * 1e6) / 1e6;
+      recomputeAutoLines(); renderAll(); showToast(`${ln.serviceName} duplicated`);
+    }));
     body.querySelectorAll('[data-role="cart-remove"]').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.closest('.qp-line').dataset.id;
+        const gone = state.cart.find(l => l.id === id); if (gone && gone.drOf) drOptOut(gone);
         state.cart = state.cart.filter(l => l.id !== id);
         recomputeAutoLines(); // drop/rescale any dependents that were tied to the removed line
         renderAll();
@@ -2083,6 +2146,18 @@ function renderQuotePanel() {
         });
       });
     });
+    const drLine = sel => state.cart.find(l => l.id === sel.closest('.qp-line').dataset.id);
+    body.querySelectorAll('[data-role="cart-dr"]').forEach(sel => sel.addEventListener('change', () => {
+      const l = drLine(sel); if (!l) return;
+      if (sel.value === '1') {
+        const msg = drBlocked(); if (msg) { showToast(msg, 'err'); renderQuotePanel(); return; }
+        l.drReq = true; l.drMbps = l.drMbps || 2; if (l.category === 'Database Services') l.drRep = l.drRep || 'native';
+      } else { delete l.drReq; delete l.drRep; delete l.drHa; delete l.drMbps; }
+      renderAll(); const D = drProjOf(activeProj());
+      showToast(l.drReq && D ? `DR copy added to <b>${escapeHtml(D.name)}</b> (${escapeHtml(D.region)})` : 'DR removed for this item', l.drReq ? 'add' : 'remove');
+    }));
+    body.querySelectorAll('[data-role="cart-drha"]').forEach(sel => sel.addEventListener('change', () => { const l = drLine(sel); if (l) { l.drHa = sel.value === '1'; renderAll(); } }));
+    body.querySelectorAll('[data-role="cart-drrep"]').forEach(sel => sel.addEventListener('change', () => { const l = drLine(sel); if (l) { l.drRep = sel.value; renderAll(); } }));
     body.querySelectorAll('[data-role="cart-ha"]').forEach(sel => {
       sel.addEventListener('change', () => {
         const line = state.cart.find(l => l.id === sel.closest('.qp-line').dataset.id); if (!line) return;
@@ -2103,6 +2178,7 @@ function renderQuotePanel() {
     const setQty = (id, v) => {
       const line = state.cart.find(l => l.id === id);
       if (!line) return;
+      if (line.drKey === 'bw') { activeProj().drMbps = Math.max(1, parseInt(v, 10) || 1); renderAll(); return; }
       if (line.aws) {
         if (line.aws.parent || line.aws.shared) return;       // bundled lines follow their instance
         line.qty = line.aws.kind === 'ec2' ? Math.max(1, Math.round(parseFloat(v) || 1)) : Math.max(0.001, Math.round((parseFloat(v) || 1) * 1000) / 1000);
@@ -2171,10 +2247,10 @@ function renderProjects() {
   if (bar.contains(document.activeElement) && (document.activeElement.id === 'pjRename' || document.activeElement.id === 'pjTerm')) return;   // do not wipe a rename in progress
   const act = activeProj(), many = state.projects.length > 1, max = state.projects.length >= MAX_PROJECTS;
   bar.innerHTML = `<div class="pj-tabs">${state.projects.map(p => `<button type="button" class="pj-tab${p.id === act.id ? ' active' : ''}" data-pj="${p.id}" title="${escapeHtml(p.name)}"><span class="pj-name">${escapeHtml(p.name)}</span>${p.cart.length ? `<span class="pj-n">${p.cart.length}</span>` : ''}</button>`).join('')}<button type="button" class="pj-add" data-pj-add title="${max ? 'Maximum ' + MAX_PROJECTS + ' projects' : 'Add a project'}"${max ? ' disabled' : ''}>+ Project</button></div>
-    <div class="pj-actions"><span class="pj-cur" id="pjCur">Adding to <b>${escapeHtml(act.name)}</b></span><button type="button" data-pj-act="rename">Rename</button><button type="button" data-pj-act="dup">Duplicate</button>${many ? '<button type="button" data-pj-act="del">Delete</button>' : ''}</div>
+    <div class="pj-actions"><span class="pj-cur" id="pjCur">Adding to <b>${escapeHtml(act.name)}</b></span><button type="button" data-pj-act="rename">Rename</button>${act.drFor ? '' : '<button type="button" data-pj-act="dup">Duplicate</button>'}${many ? '<button type="button" data-pj-act="del">Delete</button>' : ''}</div>
     <div class="pj-region"><label for="pjDeploy">Deployment</label><select id="pjDeploy" aria-label="Deployment of this project">${DEPLOYMENTS.map(d => `<option value="${d.id}"${d.id === projDep(act) ? ' selected' : ''}>${d.label}</option>`).join('')}</select></div>
     <div class="pj-region"><label for="pjTerm">Contract</label><input type="number" id="pjTerm" min="0" max="10" step="1" inputmode="numeric" value="${projTerm(act)}" aria-label="Contract period of this project in years"><span class="pj-hint" id="pjTermHint">${termHint(projTerm(act))}</span></div>
-    <div class="pj-region"><label for="pjRegion">Region</label><select id="pjRegion" aria-label="Region of this project">${REGIONS.map(r => `<option value="${escapeHtml(r)}"${r === projRegion(act) ? ' selected' : ''}>${escapeHtml(r)}</option>`).join('')}</select></div>`;
+    <div class="pj-region"><label for="pjRegion">Region</label><select id="pjRegion" aria-label="Region of this project"${act.drFor ? ' disabled title="The DR region is always the opposite of the original project\'s region"' : ''}>${REGIONS.map(r => `<option value="${escapeHtml(r)}"${r === projRegion(act) ? ' selected' : ''}>${escapeHtml(r)}</option>`).join('')}</select></div>`;
 }
 const uniqueProjName = base => { let n = base, i = 2; while (state.projects.some(p => p.name === n)) n = `${base.slice(0, 34)} (${i++})`; return n; };
 function setActiveProject(id) {
@@ -2208,7 +2284,7 @@ function wireProjects() {
       act.deployment = v === 'hybrid' ? 'hybrid' : 'ngc'; renderAll();
       showToast(`Deployment of <b>${escapeHtml(act.name)}</b> set to <b>${depLabel(act)}</b>`); return;
     }
-    if (e.target.id !== 'pjRegion' || !REGIONS.includes(e.target.value)) return;
+    if (e.target.id !== 'pjRegion' || !REGIONS.includes(e.target.value) || activeProj().drFor) return;
     activeProj().region = e.target.value; renderAll();
     showToast(`Region of <b>${escapeHtml(activeProj().name)}</b> set to <b>${escapeHtml(e.target.value)}</b>`);
   });
@@ -2230,7 +2306,7 @@ function wireProjects() {
     }
     if (a.dataset.pjAct === 'dup') {
       if (state.projects.length >= MAX_PROJECTS) { showToast(`You can have up to ${MAX_PROJECTS} projects in one estimate`, 'err'); return; }
-      const np = { id: uid(), name: uniqueProjName(`${act.name.slice(0, 31)} (copy)`), region: projRegion(act), deployment: projDep(act), term: projTerm(act), cart: JSON.parse(JSON.stringify(act.cart)) };
+      const np = { id: uid(), name: uniqueProjName(`${act.name.slice(0, 31)} (copy)`), region: projRegion(act), deployment: projDep(act), term: projTerm(act), cart: JSON.parse(JSON.stringify(act.cart)).map(l => { delete l.drReq; delete l.drRep; delete l.drHa; delete l.drMbps; return l; }) };
       state.projects.splice(state.projects.indexOf(act) + 1, 0, np); state.activeId = np.id;
       window.__qpIds = new Set(state.cart.map(l => l.id)); renderAll();
       showToast(`<b>${escapeHtml(np.name)}</b> created from ${escapeHtml(act.name)}`); return;
@@ -2238,6 +2314,7 @@ function wireProjects() {
     if (a.dataset.pjAct === 'del') {
       if (act.cart.length && !delArm) { a.textContent = 'Confirm delete?'; a.classList.add('armed'); delArm = setTimeout(() => { delArm = null; renderProjects(); }, 3000); return; }
       clearTimeout(delArm); delArm = null;
+      if (act.drFor) { const P0 = state.projects.find(p => p.id === act.drFor); if (P0) P0.cart.forEach(l => { delete l.drReq; delete l.drRep; delete l.drHa; delete l.drMbps; }); }   // deleting the DR project switches DR off
       const i = state.projects.indexOf(act); state.projects.splice(i, 1); state.activeId = state.projects[Math.max(0, i - 1)].id;
       window.__qpIds = new Set(state.cart.map(l => l.id)); renderAll();
       showToast(`Project <b>${escapeHtml(act.name)}</b> deleted`, 'remove');
@@ -2295,6 +2372,90 @@ function setHa(l, on) {
   if (on) { l.ha = true; if (l.qty < mn) { l.haFrom = l.qty; l.qty = mn; } }
   else { delete l.ha; if (l.haFrom != null && l.qty === mn) l.qty = l.haFrom; delete l.haFrom; }
 }
+
+/* ======================== DISASTER RECOVERY ========================
+   A VM, accelerated VM, database or Kubernetes node asks "Is DR required?" (in its setup popup and in the estimate). When it is Yes, the
+   project gets a linked "<name> (DR)" project in the other region holding a copy of that item with its bundle, plus the replication items,
+   whose quantities follow the copies: Host based replication (one per instance, two per instance for a database with tool based replication)
+   and Bandwidth (NICNET) in Mbps. syncDR() keeps all of it consistent: turning DR off, removing the item or deleting its project removes
+   the copy and the items again. Everything derived carries drd:true and is rebuilt on every sync. */
+const DR_BW_ITEM = { category: 'Network Services', serviceName: 'Bandwidth (NICNET)', plan: 'Bandwidth (NICNET)', uom: 'Per Mbps', mrc: 0, hrc: 0, otc: 0 };
+const DR_REP = [['native', 'Native replication'], ['tool', 'Tool based replication']];
+const drRepName = l => (DR_REP.find(r => r[0] === l.drRep) || DR_REP[0])[1];
+const drIsInstance = it => !!it && !it.aws && !it.auto && (it.serviceName === 'Virtual Machine' || /^Accelerated Compute/.test(it.serviceName) || it.category === 'Database Services' || !!NODE_ROLES[it.serviceName]);
+const drCapable = l => drIsInstance(l) && !l.drd && !(l.autoContribs && l.autoContribs.length);
+const otherRegion = r => REGIONS.find(x => x !== r) || REGIONS[0];
+const isDrProj = p => !!p && !!p.drFor;
+const drProjOf = P => state.projects.find(p => p.drFor === P.id);
+const drHaOn = l => l.drHa === true;
+const drHaAsked = l => l.category === 'Database Services' && !!l.ha && !!l.drReq;
+const drHostItem = () => CATALOG.find(c => c.serviceName === 'Host based replication');
+function drBlocked() {
+  const P = activeProj();
+  return !drProjOf(P) && state.projects.length >= MAX_PROJECTS ? `DR needs its own project, and you already have the maximum of ${MAX_PROJECTS} projects. Delete a project first.` : '';
+}
+function withProject(p, fn) { const keep = state.activeId; state.activeId = p.id; try { fn(); } finally { state.activeId = keep; } }
+function drCopyLine(s) {
+  const c = JSON.parse(JSON.stringify(s));
+  c.id = 'dr:' + s.id; c.drd = true; c.drOf = s.id; delete c.drReq; delete c.drHa; delete c.haFrom; delete c.drMbps;
+  if (s.category === 'Database Services') {
+    c.drRep = s.drRep || 'native';
+    if (s.ha) { if (drHaOn(s)) { c.ha = true; c.qty = Math.max(haMinOf(s), s.qty); } else { delete c.ha; c.qty = 1; } }
+  } else delete c.drRep;
+  return c;
+}
+function syncDR() {
+  const projs = state.projects; if (!projs) return;
+  const drop = D => { const i = projs.indexOf(D); if (i < 0 || projs.length < 2) return; projs.splice(i, 1); if (!projs.some(p => p.id === state.activeId)) state.activeId = (projs[Math.max(0, i - 1)] || projs[0]).id; };
+  const bare = D => !D.cart.some(x => !x.drd);
+  projs.slice().forEach(P => {
+    if (P.drFor) return;                                                    // a DR project is never itself protected
+    P.cart.forEach(l => { if (l.drReq && !drCapable(l)) delete l.drReq; });
+    const S = P.cart.filter(l => l.drReq); let D = drProjOf(P);
+    if (!S.length && !D) return;
+    if (S.length && !D) {
+      if (projs.length >= MAX_PROJECTS) { S.forEach(l => { delete l.drReq; }); return; }
+      D = { id: uid(), name: uniqueProjName(`${P.name.slice(0, 35)} (DR)`), region: otherRegion(projRegion(P)), deployment: 'ngc', term: projTerm(P), drFor: P.id, drMbps: Math.max(...S.map(l => Math.max(1, +l.drMbps || 2))), cart: [] };
+      projs.splice(projs.indexOf(P) + 1, 0, D);
+    }
+    D.region = otherRegion(projRegion(P));                                  // locked: always the opposite of the original's region
+    const own = D.cart.filter(l => !l.drd), derived = [];
+    const ids = new Set(S.map(l => l.id));
+    S.forEach(s => derived.push(drCopyLine(s)));
+    P.cart.forEach(l => {                                                   // the bundle rows (OS licence, root disk, ...) of each protected item
+      if (!(l.autoContribs && l.autoContribs.length)) return;
+      const cs = l.autoContribs.filter(c => ids.has(c.parentId)); if (!cs.length) return;
+      const c = JSON.parse(JSON.stringify(l)); c.id = 'dr:' + l.id; c.drd = true; c.autoContribs = cs.map(x => ({ ...x, parentId: 'dr:' + x.parentId })); derived.push(c);
+    });
+    const copies = derived.filter(l => l.drOf);
+    if (copies.length) {
+      const host = drHostItem(), hq = copies.reduce((t, c) => t + Math.max(1, c.qty) * (c.category === 'Database Services' && c.drRep === 'tool' ? 2 : 1), 0);
+      if (host) derived.push({ id: 'dr:host', category: host.category, serviceName: host.serviceName, plan: host.plan, uom: host.uom, qty: hq, mrc: host.mrc, hrc: host.hrc, drd: true, drKey: 'host' });
+      derived.push({ id: 'dr:bw', category: DR_BW_ITEM.category, serviceName: DR_BW_ITEM.serviceName, plan: DR_BW_ITEM.plan, uom: DR_BW_ITEM.uom, qty: Math.max(1, +D.drMbps || 2), mrc: 0, hrc: 0, drd: true, drKey: 'bw' });
+    }
+    D.cart = own.concat(derived);
+    withProject(D, recomputeAutoLines);
+    if (!copies.length && bare(D)) drop(D);
+  });
+  projs.filter(p => p.drFor && !projs.some(q => q.id === p.drFor)).forEach(D => {   // the original project is gone
+    D.cart = D.cart.filter(x => !x.drd); delete D.drFor; if (!D.cart.length) drop(D);
+  });
+}
+function drOptOut(copy) {                                                  // the user removed a DR copy: DR is off for that item
+  state.projects.forEach(P => P.cart.forEach(l => { if (l.id === copy.drOf) { delete l.drReq; delete l.drRep; delete l.drHa; } }));
+}
+function drHtml(l) {                                                       // "DR required" controls under an item in the estimate
+  if (!drCapable(l) || isDrProj(activeProj())) return '';
+  const on = !!l.drReq, isDb = l.category === 'Database Services';
+  let h = `<div class="qp-dr${on ? ' on' : ''}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z"/></svg><span>DR required</span>
+    <select data-role="cart-dr" aria-label="Is DR required for this item"><option value="0"${on ? '' : ' selected'}>No</option><option value="1"${on ? ' selected' : ''}>Yes</option></select>`;
+  if (on) {
+    if (drHaAsked(l)) h += `<span>HA in DR site</span><select data-role="cart-drha" aria-label="High availability on the DR site"><option value="1"${drHaOn(l) ? ' selected' : ''}>Yes</option><option value="0"${drHaOn(l) ? '' : ' selected'}>No (1 VM)</option></select>`;
+    if (isDb) h += `<span>Replication</span><select data-role="cart-drrep" aria-label="Replication approach">${DR_REP.map(r => `<option value="${r[0]}"${drRepName(l) === r[1] ? ' selected' : ''}>${r[1]}</option>`).join('')}</select>`;
+  }
+  return h + '</div>';
+}
+const drNote = l => l.drReq ? 'DR required: Yes' + (l.category === 'Database Services' ? ' - ' + drRepName(l) : '') + (drHaAsked(l) ? ` - High availability in DR site: ${drHaOn(l) ? 'Yes' : 'No (1 VM)'}` : '') : '';
 
 /* ======================== DEPENDENCY ENGINE ======================== */
 
@@ -2438,7 +2599,7 @@ function showDependencyModal(planItem, qtyAsked, ctx, opts) {
     : `${escapeHtml(planItem.serviceName)} - ${escapeHtml(planItem.plan)} × ${qty}`;
 
   const unitOf = (c) => String(c.uom || '').replace(/^per\s+/i, '');
-  const priceOf = (o, q) => o.free ? 'Free' : money(q * o.catalogItem.mrc) + '/mo';
+  const priceOf = (o, q) => money(q * o.catalogItem.mrc) + '/mo';
 
   let html = '';
   if (haItem) {
@@ -2469,6 +2630,24 @@ function showDependencyModal(planItem, qtyAsked, ctx, opts) {
     html += '</div>';
   });
 
+  // Disaster Recovery question: a copy in the other region plus replication, see syncDR()
+  const drItem = drIsInstance(planItem) && !isDrProj(activeProj());
+  const dr = Object.assign({ on: false, rep: 'native', ha: false, mbps: 2 }, opts.dr || {});
+  if (drItem) {
+    const P = activeProj(), hasD = !!drProjOf(P), isDb = planItem.category === 'Database Services', host = drHostItem();
+    const rad = (name, v, label, checked) => `<label class="dep-row${checked ? ' selected' : ''}"><input type="radio" name="${name}" value="${v}"${checked ? ' checked' : ''}><div class="dep-info"><div class="dep-name">${label}</div></div></label>`;
+    html += `<div class="dep-section-title">Disaster Recovery (DR)</div><div class="dep-group choice"><div class="dep-hint">Is DR required?</div>${rad('dep-dr', 0, 'No', !dr.on)}${rad('dep-dr', 1, `Yes - a copy is kept in ${escapeHtml(otherRegion(projRegion(P)))}, in the project ${escapeHtml((drProjOf(P) || {}).name || uniqueProjName(P.name.slice(0, 35) + ' (DR)'))}`, dr.on)}</div>`;
+    if (dr.on) {
+      if (isDb) html += `<div class="dep-section-title">Replication approach</div><div class="dep-group choice">${DR_REP.map(r => rad('dep-drrep', r[0], r[1], dr.rep === r[0])).join('')}</div>`;
+      if (isDb && haOn) html += `<div class="dep-section-title">High availability in the DR site</div><div class="dep-group choice"><div class="dep-hint">Is high availability required in the DR site?</div>${rad('dep-drha', 1, 'Yes', dr.ha)}${rad('dep-drha', 0, 'No (1 VM)', !dr.ha)}</div>`;
+      const inst = (isDb && haOn && !dr.ha) ? 1 : qty, hq = inst * (isDb && dr.rep === 'tool' ? 2 : 1);
+      html += `<div class="dep-section-title">Replication</div><div class="dep-group">
+        ${host ? `<div class="dep-row"><div class="dep-info"><div class="dep-name">${escapeHtml(host.serviceName)}</div></div><div class="dep-qty"><span class="dep-qty-label">Qty</span><span class="dep-qty-val">${hq}</span></div><div class="dep-price">${money(hq * host.mrc)}/mo</div></div>` : ''}
+        ${hasD ? '' : `<div class="dep-row"><div class="dep-info"><div class="dep-name">${escapeHtml(DR_BW_ITEM.serviceName)}</div></div><div class="dep-qty"><input type="number" id="depMbps" class="dep-size" min="1" step="1" value="${Math.max(1, +dr.mbps || 2)}" aria-label="Bandwidth in Mbps"><span class="dep-unit">Mbps</span></div><div class="dep-price">${money(0)}/mo</div></div>`}
+      </div>`;
+    }
+  }
+
   const body = document.getElementById('depBody');
   body.innerHTML = html;
 
@@ -2478,11 +2657,21 @@ function showDependencyModal(planItem, qtyAsked, ctx, opts) {
     Object.entries(opts.sel.sizes || {}).forEach(([si, v]) => { const d = body.querySelector(`.dep-size[data-sec="${si}"]`); if (d) d.value = v; });
     body.querySelectorAll('input[type="radio"]').forEach(r => r.closest('.dep-row').classList.toggle('selected', r.checked));
   }
-  body.querySelectorAll('input[name="dep-ha"]').forEach(rb => rb.addEventListener('change', () => {
+  const readSel = () => {
     const sel = { radios: {}, sizes: {} };
     body.querySelectorAll('input[type="radio"][name^="dep-sec-"]:checked').forEach(r => { sel.radios[r.name] = r.dataset.opt; });
-    body.querySelectorAll('.dep-size').forEach(d => { sel.sizes[d.dataset.sec] = d.value; });
-    showDependencyModal(planItem, qtyAsked, ctx, { ha: rb.value === '1', sel });
+    body.querySelectorAll('.dep-size[data-sec]').forEach(d => { sel.sizes[d.dataset.sec] = d.value; });
+    return sel;
+  };
+  const readDr = () => {
+    const g = n => body.querySelector(`input[name="${n}"]:checked`), m = document.getElementById('depMbps');
+    return { on: g('dep-dr') ? g('dep-dr').value === '1' : dr.on, rep: g('dep-drrep') ? g('dep-drrep').value : dr.rep, ha: g('dep-drha') ? g('dep-drha').value === '1' : dr.ha, mbps: m ? Math.max(1, parseInt(m.value, 10) || 2) : dr.mbps };
+  };
+  body.querySelectorAll('input[name="dep-ha"]').forEach(rb => rb.addEventListener('change', () => {
+    showDependencyModal(planItem, qtyAsked, ctx, { ha: rb.value === '1', sel: readSel(), dr: readDr() });
+  }));
+  body.querySelectorAll('input[name="dep-dr"], input[name="dep-drrep"], input[name="dep-drha"]').forEach(rb => rb.addEventListener('change', () => {
+    showDependencyModal(planItem, qtyAsked, ctx, { ha: haOn, sel: readSel(), dr: readDr() });
   }));
 
   // Pick-one groups: highlight the chosen row
@@ -2502,7 +2691,7 @@ function showDependencyModal(planItem, qtyAsked, ctx, opts) {
     row.querySelector('[data-price]').textContent = priceOf(o, total);
     row.querySelector('[data-hint]').textContent = o.instances > 1 ? `× ${o.instances} = ${total} ${unitOf(o.catalogItem)}` : '';
   };
-  body.querySelectorAll('.dep-size').forEach(sel => { sel.addEventListener('change', () => refreshSize(sel)); refreshSize(sel); });
+  body.querySelectorAll('.dep-size[data-sec]').forEach(sel => { sel.addEventListener('change', () => refreshSize(sel)); refreshSize(sel); });
 
   // The main item is NOT in the cart yet. It is committed together with every sub-item
   // only when the user confirms below; closing any other way (X, backdrop) adds nothing.
@@ -2511,6 +2700,7 @@ function showDependencyModal(planItem, qtyAsked, ctx, opts) {
   backdrop._parentQty = qty;
   backdrop._qtyAsked = qtyAsked;
   backdrop._ha = haOn;
+  backdrop._drItem = drItem; backdrop._readDr = readDr;
   backdrop.classList.add('show');
 }
 
@@ -2542,6 +2732,8 @@ function wireDependencyModal() {
       return { catalogItem: opt.catalogItem, qty: opt.qty, fixedQty: opt.fixedQty };
     });
 
+    const drs = backdrop._drItem && backdrop._readDr ? backdrop._readDr() : null;
+    if (drs && drs.on) { const msg = drBlocked(); if (msg) { showToast(msg, 'err'); return; } }
     // The main item is only committed now, at confirmation, never on the card's own button.
     commitBundle(parentItem, parentQty, picks);
     if (backdrop._ha) {                                            // remember the answer on the line, and the count it replaced
@@ -2549,6 +2741,13 @@ function wireDependencyModal() {
       if (ln) { ln.ha = true; const mn = haMinOf(parentItem); if (backdrop._qtyAsked < mn && ln.qty === mn && ln.haFrom == null) ln.haFrom = backdrop._qtyAsked; }
     }
 
+    if (drs && drs.on) {                                           // DR: remembered on the line, syncDR() builds the copy and the replication items
+      const ln = state.cart.find(l => l.id === lineId(parentItem.category, parentItem.serviceName, parentItem.plan));
+      if (ln) {
+        ln.drReq = true; if (!drProjOf(activeProj())) ln.drMbps = Math.max(1, drs.mbps);
+        if (ln.category === 'Database Services') { ln.drRep = drs.rep; if (ln.ha) ln.drHa = drs.ha; }
+      }
+    }
     hideDependencyModal();
     renderQuotePanel();
     renderCartCount();
@@ -2759,7 +2958,7 @@ function renderPaletteResults(query) {
     }
     const icon = serviceIcon(it.serviceName, it.category);
     const isFree = it.mrc === 0 && it.hrc === 0;
-    const priceLabel = isFree ? 'Free' : money(it.mrc) + '/mo';
+    const priceLabel = money(it.mrc) + '/mo';
     html += `<div class="palette-item" data-idx="${idx}" data-sr="${it.sr}" data-cat="${escapeHtml(it.category)}">
       <div class="palette-item-icon">${icon}</div>
       <div class="palette-item-info">
@@ -2962,7 +3161,7 @@ function buildPrintView() {
     const orderedCats = [...CONFIG.CATEGORY_ORDER, AWS_CAT].filter(c => byCat.has(c));
     const catSubtotals = getCategorySubtotals(p.cart);
     const pHasAws = byCat.has(AWS_CAT), pHasNgc = orderedCats.some(c => c !== AWS_CAT); // same figures as the on-screen quote panel
-    if (multi) rows += `<tr class="est-proj"><td colspan="${COLS}">Project: ${clean(p.name)} &middot; Region: ${clean(projRegion(p))} &middot; Deployment: ${clean(depLabel(p))} &middot; Contract: ${clean(termLabel(projTerm(p)))}</td></tr>`;
+    if (multi) rows += `<tr class="est-proj"><td colspan="${COLS}">Project: ${clean(p.name)} &middot; Region: ${clean(projRegion(p))} &middot; Deployment: ${clean(depLabel(p))} &middot; Contract: ${clean(termLabel(projTerm(p)))}${p.drFor ? ' &middot; Disaster recovery site' : ''}</td></tr>`;
     orderedCats.forEach((cat, ci) => {
       const lines = byCat.get(cat);
       if (pHasAws && pHasNgc && ci === 0) rows += `<tr class="est-proj est-grp"><td colspan="${COLS}">Private cloud (NGC rate card)</td></tr>`;
@@ -2977,7 +3176,7 @@ function buildPrintView() {
         const unitCell = l.aws ? `<td class="c">${l.aws.hourly ? awsNum(l.hrc) : '-'}</td>` : `<td class="c">${rate(l.hrc)}</td>`;
         const mrcCell = l.aws ? awsNum(l.mrc) : num(l.mrc);
         rows += `<td>${clean(l.serviceName)}</td>`
-              + `<td>${clean(l.plan)}${l.ha ? `<div class="est-note">High availability: Yes - ${l.qty} VMs of the same configuration</div>` : ''}</td>`
+              + `<td>${clean(l.plan)}${l.ha ? `<div class="est-note">High availability: Yes - ${l.qty} VMs of the same configuration</div>` : ''}${drNote(l) ? `<div class="est-note">${clean(drNote(l))}</div>` : ''}${l.drOf ? `<div class="est-note">Disaster recovery copy of the item in ${clean((state.projects.find(x => x.id === p.drFor) || {}).name || 'the original project')}</div>` : ''}</td>`
               + `<td class="c">${l.qty}</td>`
               + `<td class="c">${clean(l.uom)}</td>`
               + `<td class="c">0.00</td>`                    // OTC: the quote prices everything as recurring, so nothing is charged one-time
