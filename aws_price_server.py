@@ -553,6 +553,8 @@ def q_ec2_config(con, itype, db_path):
         if r["unit"].lower() not in ("hrs", "hr", "hours", "hour") or r["usd"] <= 0:
             continue
         key = (r["os"], r["sw"] or "NA", r["lic"] or "No License required")
+        if key[2].startswith("License Included"):
+            continue   # "License Included - Infrastructure" is hardware only (same price as Linux), not a full price
         if key in seen:
             continue
         seen.add(key)

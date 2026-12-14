@@ -3042,6 +3042,7 @@ async function awsOpenEc2(row) {
 }
 function awsShowEc2Modal(cfg) {
   const ad = cfg.addons || {}, rate = aws.rate;
+  cfg = { ...cfg, variants: cfg.variants.filter(v => !String(v.lic).startsWith('License Included')) };
   const osList = [...new Set(cfg.variants.map(v => v.os))].sort((a, b) => { const ia = AWS_OS_ORDER.indexOf(a), ib = AWS_OS_ORDER.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b); });
   const volList = ['gp3', 'gp2', 'io1', 'io2'].filter(v => ad.ebs && ad.ebs[v] != null);
   const st = { os: osList[0], sw: 'NA', lic: 'No License required', qty: 1, vol: volList[0] || '', size: 50, iops: 3000, ip: ad.ipv4 != null, snap: 0, dto: 0 };
@@ -3087,11 +3088,11 @@ function awsShowEc2Modal(cfg) {
     if (!sws.includes(st.sw)) st.sw = sws[0];
     $('awmSw').innerHTML = sws.map(x => `<option value="${escapeHtml(x)}"${x === st.sw ? ' selected' : ''}>${escapeHtml(AWS_SW_LABELS[x] || x)}</option>`).join('');
     $('awmSwW').hidden = sws.length < 2;
-    let lics = [...new Set(vs.filter(v => v.sw === st.sw).map(v => v.lic))];
-    // AWS also lists a "No License required" twin next to "License Included"; showing both is confusing and the twin omits the OS licence cost
-    if (lics.includes('License Included')) lics = lics.filter(x => x !== 'No License required');
-    if (!lics.includes(st.lic)) st.lic = lics.includes('License Included') ? 'License Included' : lics.includes('No License required') ? 'No License required' : lics[0];
-    $('awmLic').innerHTML = lics.map(x => `<option value="${escapeHtml(x)}"${x === st.lic ? ' selected' : ''}>${x === 'Bring your own license' ? 'Bring your own licence' : x === 'License Included' ? 'Licence included in the price' : 'No licence needed'}</option>`).join('');
+    const lics = [...new Set(vs.filter(v => v.sw === st.sw).map(v => v.lic))];
+    if (!lics.includes(st.lic)) st.lic = lics.includes('No License required') ? 'No License required' : lics[0];
+    // AWS's "No License required" row of Windows / RHEL / SUSE / SQL images is the full price that already includes the licence
+    const incl = st.os !== 'Linux' || st.sw !== 'NA';
+    $('awmLic').innerHTML = lics.map(x => `<option value="${escapeHtml(x)}"${x === st.lic ? ' selected' : ''}>${x === 'Bring your own license' ? 'Bring your own licence' : incl ? 'Licence included in the price' : 'No licence needed'}</option>`).join('');
     $('awmLicW').hidden = lics.length < 2;
   };
   const plan = () => {
