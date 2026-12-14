@@ -3309,7 +3309,7 @@ function awsShellHtml() {
         <label class="sw" title="AWS lists many zero-price placeholder rows"><input type="checkbox" id="awsNz"${f.nz ? ' checked' : ''}><i></i><span>Hide zero-price rows</span></label>
       </div>
     </div>
-    <div class="aws-sub"><span>${escapeHtml(s.regionName || 'Asia Pacific (Mumbai)')}</span>${pub ? `<span>Price list of ${escapeHtml(pub)}</span>` : ''}<span class="aws-rate" id="awsRateInfo"></span>${s.phase === 'refreshing' ? '<span class="aws-live">Updating in the background</span>' : ''}</div>
+    <div class="aws-sub"><span>${escapeHtml(s.regionName || 'Asia Pacific (Mumbai)')}</span>${pub ? `<span>Price list of ${escapeHtml(pub)}</span>` : ''}${awsCheckedHtml(s)}<span class="aws-rate" id="awsRateInfo"></span>${s.phase === 'refreshing' ? '<span class="aws-live">Updating in the background</span>' : ''}</div>
     <div class="aws-depnote" id="awsDepNote" hidden></div>
     <div class="aws-table-wrap"><table class="aws-table"><thead><tr><th>Item</th><th class="r">Price (INR)</th><th class="r">Add to quote</th></tr></thead><tbody id="awsBody"></tbody></table></div>
     <div class="aws-pager"><span id="awsRange"></span><span><button type="button" class="aws-btn" id="awsPrev">Previous</button><button type="button" class="aws-btn" id="awsNext">Next</button></span></div>`;
@@ -3381,13 +3381,19 @@ function renderAws() {
   awsPaintTable();
 }
 /* ---- landing page: a grid of service cards, like the AWS Pricing Calculator ---- */
+function awsCheckedHtml(s) {
+  if (!s || !s.updated) return '';
+  const d = new Date(s.updated); if (isNaN(d)) return '';
+  const t = d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  return `<span title="When this server last downloaded the AWS price list. AWS publishes a new list only when prices change.">Checked ${escapeHtml(t)}</span>`;
+}
 function awsCardsShell() {
   const s = aws.status || {};
   const pub = s.published ? new Date(s.published).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
   const sIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
   return `<div class="aws-find"><label for="awsCardQ">Find service <span id="awsCardN"></span></label>
       <div class="aws-search">${sIc}<input id="awsCardQ" type="search" placeholder="Search for a service, for example EC2, S3, RDS, Lambda" autocomplete="off" value="${escapeHtml(aws.cardQ)}"></div></div>
-    <div class="aws-sub"><span>${escapeHtml(s.regionName || 'Asia Pacific (Mumbai)')}</span>${pub ? `<span>Price list of ${escapeHtml(pub)}</span>` : ''}<span class="aws-rate" id="awsRateInfo"></span></div>
+    <div class="aws-sub"><span>${escapeHtml(s.regionName || 'Asia Pacific (Mumbai)')}</span>${pub ? `<span>Price list of ${escapeHtml(pub)}</span>` : ''}${awsCheckedHtml(s)}<span class="aws-rate" id="awsRateInfo"></span></div>
     <div class="aws-cards" id="awsCards"></div>`;
 }
 /* icon, colour and a one-word kind for a service card, worked out from its name */
