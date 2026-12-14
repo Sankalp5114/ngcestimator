@@ -42,13 +42,17 @@ DETAIL_KEYS = [
 ]
 SKIP_VALUES = {"", "na", "n/a", "no", "none"}
 MAX_DETAILS = 7
+SCHEMA_VERSION = "3"      # bump when the stored columns change: the database is then rebuilt once
 SCHEMA = """
 CREATE TABLE services(id INTEGER PRIMARY KEY, code TEXT, name TEXT, published TEXT, count INTEGER);
 CREATE TABLE prices(id INTEGER PRIMARY KEY, s INTEGER, family TEXT, descr TEXT, unit TEXT, usd REAL, details TEXT,
-                    usage TEXT, from_r REAL, to_r REAL, term TEXT, lease TEXT, purchase TEXT, class TEXT, hay TEXT);
+                    usage TEXT, from_r REAL, to_r REAL, term TEXT, lease TEXT, purchase TEXT, class TEXT, hay TEXT,
+                    kind TEXT, hide INTEGER, itype TEXT, os TEXT, sw TEXT, lic TEXT, ten TEXT, cap TEXT, oper TEXT, vol TEXT, vcpu TEXT, mem TEXT, stor TEXT, net TEXT);
 CREATE TABLE meta(k TEXT PRIMARY KEY, v TEXT);
 """
 INDEXES = """
+CREATE INDEX i_itype ON prices(itype, cap, ten);
+CREATE INDEX i_hide ON prices(hide);
 CREATE INDEX i_s ON prices(s, term);
 CREATE INDEX i_fam ON prices(s, family);
 CREATE INDEX i_term ON prices(term, lease, purchase, class);
@@ -171,6 +175,8 @@ def ingest_service(base, code, offer, region, con, lock, sid):
                 i_unit, i_price, i_cur, i_fam, i_svc = g("unit"), g("priceperunit"), g("currency"), g("productfamily"), g("servicename")
                 i_usage, i_lease, i_pay, i_cls = g("usagetype"), g("leasecontractlength"), g("purchaseoption"), g("offeringclass")
                 det = [(hdr[k], suf) for k, suf in DETAIL_KEYS if k in hdr]
+                x = {k: g(k) for k in ("instancetype", "operatingsystem", "preinstalledsw", "licensemodel", "tenancy", "capacitystatus",
+                                       "operation", "volumeapiname", "vcpu", "memory", "storage", "networkperformance")}
             continue
         try:
             term = row[i_term]
@@ -206,14 +212,25 @@ def ingest_service(base, code, offer, region, con, lock, sid):
         fam, desc, usage, lease, pay, cls = cell(i_fam), cell(i_desc), cell(i_usage), cell(i_lease), cell(i_pay), cell(i_cls).lower()
         det_s = " \u00b7 ".join(parts)
         hay = " ".join(x for x in (desc, det_s, usage, fam, "reserved" if term == "Reserved" else "on demand ondemand", lease, pay, cls) if x).lower()
-        batch.append((sid, fam, desc, cell(i_unit), price, det_s, usage, rng(i_from), rng(i_to), term, lease, pay, cls, hay))
+        ex = {k: cell(i) for k, i in x.items()}
+        # EC2 compute instances come in hundreds of variants (OS, SQL licence, tenancy, capacity reservations ...).
+        # Only one row per instance type is listed (Linux, shared, normal on-demand use). The rest stay in the database
+        # and are offered as choices when the instance is configured.
+        is_inst = fam.startswith("Compute Instance") and bool(ex["instancetype"])
+        canon = (is_inst and ex["capacitystatus"] in ("Used", "") and ex["tenancy"] in ("Shared", "") and ex["operatingsystem"] == "Linux"
+                 and ex["preinstalledsw"] in ("NA", "") and ex["licensemodel"] in ("No License required", "") and ex["operation"] in ("RunInstances", ""))
+        kind = "ec2inst" if canon else ""
+        hide = 1 if (is_inst and not canon) else 0
+        batch.append((sid, fam, desc, cell(i_unit), price, det_s, usage, rng(i_from), rng(i_to), term, lease, pay, cls, hay, kind, hide,
+                      ex["instancetype"], ex["operatingsystem"], ex["preinstalledsw"], ex["licensemodel"], ex["tenancy"], ex["capacitystatus"],
+                      ex["operation"], ex["volumeapiname"], ex["vcpu"], ex["memory"], ex["storage"], ex["networkperformance"]))
         if len(batch) >= 5000:
             with lock:
-                con.executemany("INSERT INTO prices(s,family,descr,unit,usd,details,usage,from_r,to_r,term,lease,purchase,class,hay) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", batch)
+                con.executemany("INSERT INTO prices(s,family,descr,unit,usd,details,usage,from_r,to_r,term,lease,purchase,class,hay,kind,hide,itype,os,sw,lic,ten,cap,oper,vol,vcpu,mem,stor,net) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", batch)
             total += len(batch); batch = []
     if batch:
         with lock:
-            con.executemany("INSERT INTO prices(s,family,descr,unit,usd,details,usage,from_r,to_r,term,lease,purchase,class,hay) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", batch)
+            con.executemany("INSERT INTO prices(s,family,descr,unit,usd,details,usage,from_r,to_r,term,lease,purchase,class,hay,kind,hide,itype,os,sw,lic,ten,cap,oper,vol,vcpu,mem,stor,net) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", batch)
         total += len(batch)
     return (name or pretty_code(code)), published, total
 
@@ -256,7 +273,7 @@ def build_database(db_path, base, region, workers):
     rows = con.execute("SELECT COUNT(*) FROM prices").fetchone()[0]
     pub = con.execute("SELECT MAX(published) FROM services").fetchone()[0]
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    con.executemany("INSERT INTO meta VALUES (?,?)", [("region", region), ("regionName", REGION_NAME), ("updated", now), ("published", pub or ""), ("rows", str(rows))])
+    con.executemany("INSERT INTO meta VALUES (?,?)", [("region", region), ("regionName", REGION_NAME), ("updated", now), ("published", pub or ""), ("rows", str(rows)), ("schema", SCHEMA_VERSION)])
     con.commit(); con.close()
     ensure_monthly(tmp)
     for i in range(10):                         # Windows can hold the old file briefly
@@ -318,7 +335,8 @@ def refresher(db_path, base, region, workers, refresh_hours):
         if meta and meta.get("updated"):
             age_h = (datetime.now(timezone.utc) - datetime.fromisoformat(meta["updated"])).total_seconds() / 3600
             set_state(phase="ready", updated=meta["updated"], published=meta.get("published"), rows=int(meta.get("rows", 0)), services=nsvc, message="")
-        if age_h is None or age_h >= refresh_hours:
+        stale = bool(meta) and meta.get("schema") != SCHEMA_VERSION      # older database layout: rebuild once, the old one keeps serving meanwhile
+        if age_h is None or age_h >= refresh_hours or stale:
             had = age_h is not None
             set_state(phase="refreshing" if had else "building")
             print("Building the AWS price database ..." if not had else "Refreshing the AWS price database ...", flush=True)
@@ -452,6 +470,10 @@ def open_db(db_path):
     return con
 
 
+def has_struct(con):
+    return "itype" in [r[1] for r in con.execute("PRAGMA table_info(prices)")]
+
+
 def q_services(con):
     out = []
     for r in con.execute("SELECT id, code, name, published, count FROM services ORDER BY lower(name)"):
@@ -490,6 +512,9 @@ def q_prices(con, a):
             if ids:
                 expr += " OR p.s IN (" + ",".join(str(i) for i in ids) + ")"
             where.append(expr + ")")
+    st = has_struct(con)
+    if st:
+        where.append("p.hide=0")         # EC2 instance variants are not listed one by one, they are chosen when configuring
     w = (" WHERE " + " AND ".join(where)) if where else ""
     # sort by the monthly figure the page shows: hourly prices count x 730 (hours in a month)
     mo = "p.mo"
@@ -506,8 +531,87 @@ def q_prices(con, a):
         total = cap
     rows = con.execute(
         "SELECT p.id, sv.name AS service, p.family, p.descr, p.details, p.unit, p.usd, p.usage, p.from_r, p.to_r, p.term, p.lease, p.purchase, p.class"
+        + (", p.kind, p.itype, p.vcpu, p.mem, p.stor, p.net" if st else "") +
         " FROM prices p JOIN services sv ON sv.id=p.s" + w + order + " LIMIT ? OFFSET ?", args + [size, page * size]).fetchall()
     return {"total": total, "capped": capped, "page": page, "size": size, "rows": [dict(r) for r in rows]}
+
+
+_ADDON_CACHE = {}
+
+
+def q_ec2_config(con, itype, db_path):
+    """Everything the page needs to configure one EC2 instance: its OS / SQL / licence variants and the prices of the
+    items bundled with it (root volume, IOPS, snapshot, public IPv4, data transfer out). Missing prices are returned
+    as null, and the page leaves that option out."""
+    if not has_struct(con):
+        return {"error": "The price database is being rebuilt, try again in a few minutes."}
+    variants, seen, meta, prefix = [], set(), {}, ""
+    rows = con.execute(
+        "SELECT p.os, p.sw, p.lic, p.usd, p.vcpu, p.mem, p.stor, p.net, p.usage, p.unit FROM prices p "
+        "WHERE p.itype=? AND p.cap IN ('Used','') AND p.ten IN ('Shared','') AND p.oper LIKE 'RunInstances%' AND p.family LIKE 'Compute Instance%'", (itype,)).fetchall()
+    for r in rows:
+        if r["unit"].lower() not in ("hrs", "hr", "hours", "hour") or r["usd"] <= 0:
+            continue
+        key = (r["os"], r["sw"] or "NA", r["lic"] or "No License required")
+        if key in seen:
+            continue
+        seen.add(key)
+        variants.append({"os": key[0], "sw": key[1], "lic": key[2], "usd": r["usd"]})
+        meta = {"vcpu": r["vcpu"], "mem": r["mem"], "stor": r["stor"], "net": r["net"]}
+        m = re.match(r"^([A-Z0-9]+-)", r["usage"] or "")
+        prefix = prefix or (m.group(1) if m else "")
+    if not variants:
+        return {"error": "No prices found for " + itype}
+    mt = os.path.getmtime(db_path)
+    if _ADDON_CACHE.get("mt") != mt or _ADDON_CACHE.get("prefix") != prefix:
+        _ADDON_CACHE.clear(); _ADDON_CACHE.update(mt=mt, prefix=prefix, data=_addons(con, prefix))
+    return {"type": itype, **meta, "variants": variants, "addons": _ADDON_CACHE["data"]}
+
+
+def _svc_ids(con, codes, name_like):
+    ids = [r[0] for r in con.execute("SELECT id FROM services WHERE code IN (%s)" % ",".join("?" * len(codes)), codes)]
+    if not ids:
+        ids = [r[0] for r in con.execute("SELECT id FROM services WHERE lower(name) LIKE ?", (name_like,))]
+    return ids
+
+
+def _first(con, ids, usage_like, units=None, order="p.from_r"):
+    if not ids:
+        return None
+    q = "SELECT p.usd, p.unit, p.from_r, p.to_r FROM prices p WHERE p.s IN (%s) AND p.usage LIKE ? AND p.term='OnDemand' ORDER BY %s" % (",".join(str(i) for i in ids), order)
+    for r in con.execute(q, (usage_like,)):
+        if units is None or r["unit"] in units:
+            return r
+    return None
+
+
+def _addons(con, prefix):
+    ec2 = _svc_ids(con, ["AmazonEC2"], "amazon elastic compute cloud")
+    vpc = _svc_ids(con, ["AmazonVPC"], "amazon virtual private cloud")
+    dt = _svc_ids(con, ["AWSDataTransfer"], "aws data transfer")
+    pf = prefix.replace("%", "") if prefix else "%"
+    out = {"ebs": {}, "iops": {}, "snapshot": None, "ipv4": None, "transfer": None}
+    for vol, usage in (("gp3", "gp3"), ("gp2", "gp2"), ("io1", "piops"), ("io2", "io2"), ("st1", "st1"), ("sc1", "sc1")):
+        r = _first(con, ec2, pf + "EBS:VolumeUsage." + usage, ("GB-Mo",))
+        if r:
+            out["ebs"][vol] = r["usd"]
+    for vol, usage in (("io1", "piops"), ("io2", "io2")):
+        r = _first(con, ec2, pf + "EBS:VolumeP-IOPS." + usage, ("IOPS-Mo",))
+        if r:
+            out["iops"][vol] = r["usd"]
+    r = _first(con, ec2, pf + "EBS:SnapshotUsage", ("GB-Mo",))
+    if r:
+        out["snapshot"] = r["usd"]
+    r = _first(con, vpc, pf + "PublicIPv4:InUseAddress", ("Hrs", "Hr"))
+    if r:
+        out["ipv4"] = r["usd"]
+    tiers = []
+    for r in (con.execute("SELECT p.usd, p.unit, p.from_r, p.to_r FROM prices p WHERE p.s IN (%s) AND p.usage LIKE ? AND p.term='OnDemand' ORDER BY p.from_r" % ",".join(str(i) for i in dt), (pf + "DataTransfer-Out-Bytes",)) if dt else []):
+        if r["unit"] == "GB":
+            tiers.append({"from": r["from_r"] or 0, "to": r["to_r"], "usd": r["usd"]})
+    if tiers:
+        out["transfer"] = tiers
+    return out
 
 
 # --------------------------------------------------------------------------------------- http
@@ -555,6 +659,8 @@ def make_handler(db_path, html_path):
                         if path == "/api/aws/families":
                             sid = (a.get("service", [""])[0])
                             return self.send(200, q_families(con, int(sid)) if sid.isdigit() else [])
+                        if path == "/api/aws/ec2/config":
+                            return self.send(200, q_ec2_config(con, (a.get("type", [""])[0]).strip(), db_path))
                         if path == "/api/aws/prices":
                             return self.send(200, q_prices(con, a))
                     finally:
