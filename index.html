@@ -1192,7 +1192,7 @@ body.aws-mode .aws-view .aws-prog-bar{ background:#FF9900; }
 .aws-chipb{ font:inherit; font-size:12.5px; font-weight:700; padding:7px 14px; border-radius:99px; border:1px solid var(--line); background:#fff; color:var(--text-sub); cursor:pointer; }
 .aws-chipb:hover{ border-color:#FF9900; }
 .aws-chipb.on{ background:#232F3E; border-color:#232F3E; color:#fff; }
-.aws-chip:empty{ display:none; }
+.aws-chip:empty{ display:none; } .aws-card .aws-chip{ max-width:60%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .aws-card .aws-chip{ padding:2px 8px; border-radius:99px; background:var(--panel-2); font-size:11px; font-weight:700; color:var(--text-sub); }
 .aws-card-k{ font-size:12.5px !important; }
 
@@ -4416,7 +4416,7 @@ function awsPaintCards() {
   const ch = document.getElementById('awsChips'); if (ch) { ch.hidden = !!q; ch.querySelectorAll('.aws-chipb').forEach(b => b.classList.toggle('on', b.dataset.cat === aws.cardCat)); }
   const card = (id, name, cls) => { const k = awsKind(cls ? 'all' : name), p = awsPlain(name);
     const title = cls ? 'Everything' : p.title, help = cls ? 'Browse every AWS price in one table' : (p.help || AWS_LABEL_HELP[k.label] || k.label);
-    const code = cls ? '' : (p.code || (p.title !== name ? name : ''));
+    const code = cls ? '' : p.code;
     return `<div class="aws-card${cls || ''}" style="--c1:${k.c1};--c2:${k.c2};--cs:${k.cs}"><div class="aws-card-top"><span class="aws-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${k.icon}</svg></span><span class="aws-chip">${escapeHtml(code)}</span></div><h4>${escapeHtml(title)}</h4><div class="aws-card-k">${escapeHtml(help)}</div><button type="button" class="aws-cardbtn" data-svc="${id}">View prices <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>`; };
   const showAll = !q && (aws.cardCat === 'popular' || aws.cardCat === 'all');
   g.innerHTML = (showAll ? card('', 'All services', ' all') : '') + list.map(x => card(x.id, x.name)).join('');
