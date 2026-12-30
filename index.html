@@ -4362,8 +4362,8 @@ const AWS_KINDS = [
 ];
 // Plain-language names for the AWS services people ask for most: [pattern, plain title, one-line help, short code, popular]
 const AWS_PLAIN = [
-  [/elastic compute cloud/i, 'Virtual servers', 'Rent servers by the hour', 'EC2', 1],
-  [/simple storage service/i, 'File storage', 'Store files, images and backups', 'S3', 1],
+  [/elastic compute cloud/i, 'Virtual servers', 'Rent servers by the hour. Also has EBS disks and snapshots', 'EC2', 1, 'ebs block storage disk volume ssd hdd gp3 gp2 io1 io2 snapshot elastic ip ami'],
+  [/simple storage service/i, 'File storage', 'Store files, images and backups', 'S3', 1, 'object bucket glacier archive'],
   [/relational database/i, 'Managed databases', 'MySQL, PostgreSQL and more, run for you', 'RDS', 1],
   [/virtual private cloud/i, 'Private network', 'Your own isolated network and IPs', 'VPC', 1],
   [/lambda/i, 'Run code on demand', 'No server to manage', 'Lambda', 1],
@@ -4391,7 +4391,7 @@ const AWS_PLAIN = [
 ];
 const AWS_LABEL_HELP = { 'Compute': 'Servers and compute', 'Containers': 'Run containers', 'Database': 'Managed database', 'Storage': 'Storage', 'Networking': 'Networking', 'AI and machine learning': 'AI service', 'Security': 'Security service', 'Analytics': 'Data and analytics', 'Messaging': 'Email, queues and alerts', 'AWS service': 'AWS service' };
 function awsPlain(name) {
-  for (const p of AWS_PLAIN) if (p[0].test(name)) return { title: p[1], help: p[2], code: p[3], pop: !!p[4], known: true };
+  for (const p of AWS_PLAIN) if (p[0].test(name)) return { title: p[1], help: p[2], code: p[3], pop: !!p[4], known: true, kw: p[5] || '' };
   const t = name.replace(/^(Amazon|AWS)\s+/i, '');
   return { title: t, help: '', code: '', pop: false, known: false };
 }
@@ -4406,11 +4406,11 @@ function awsPaintCards() {
   let list;
   if (q) {
     const ql = q.toLowerCase();
-    const byPlain = aws.svcs.filter(x => { const p = awsPlain(x.name); return p.known && (p.title + ' ' + p.help + ' ' + p.code).toLowerCase().includes(ql); });
+    const byPlain = aws.svcs.filter(x => { const p = awsPlain(x.name); return p.known && (p.title + ' ' + p.help + ' ' + p.code + ' ' + p.kw).toLowerCase().includes(ql); });
     list = [...new Set([...byPlain, ...awsSvcMatches(q)])];
   } else if (aws.cardCat === 'popular') list = aws.svcs.filter(x => awsPlain(x.name).pop);
   else if (aws.cardCat === 'all') list = aws.svcs;
-  else list = aws.svcs.filter(x => awsKind(x.name).label === aws.cardCat);
+  else list = aws.svcs.filter(x => awsKind(x.name).label === aws.cardCat || (aws.cardCat === 'Storage' && /storage|\bebs\b/.test(awsPlain(x.name).kw + ' ' + awsPlain(x.name).help.toLowerCase())));
   const total = aws.svcs.reduce((t, x) => t + x.count, 0);
   const n = document.getElementById('awsCardN'); if (n) n.textContent = q ? '(' + list.length + ' found)' : '';
   const ch = document.getElementById('awsChips'); if (ch) { ch.hidden = !!q; ch.querySelectorAll('.aws-chipb').forEach(b => b.classList.toggle('on', b.dataset.cat === aws.cardCat)); }
@@ -4428,11 +4428,13 @@ function awsWireCards(v) {
   v.querySelector('#awsChips').addEventListener('click', e => { const b = e.target.closest('.aws-chipb'); if (!b) return; aws.cardCat = b.dataset.cat; awsPaintCards(); });
   v.querySelector('#awsCards').addEventListener('click', e => {
     const c = e.target.closest('.aws-card'); if (!c) return;
-    awsOpenService(c.querySelector('.aws-cardbtn').dataset.svc);
+    const sid = c.querySelector('.aws-cardbtn').dataset.svc, sv = aws.svcs.find(x => String(x.id) === String(sid));
+    const diskWord = /storage|ebs|disk|volume|ssd|hdd|snapshot|gp[23]|io[12]/i.test(aws.cardQ) || aws.cardCat === 'Storage';
+    awsOpenService(sid, sv && /elastic compute cloud/i.test(sv.name) && diskWord ? 'Storage' : '');
   });
 }
-function awsOpenService(id) {
-  aws.f = { svc: String(id || ''), family: '', q: '', sort: aws.f.sort, nz: aws.f.nz };
+function awsOpenService(id, family) {
+  aws.f = { svc: String(id || ''), family: family || '', q: '', sort: aws.f.sort, nz: aws.f.nz };
   aws.view = 'list'; aws.shell = false; aws.page = 0; aws.fams = [];
   renderAws(); awsLoadFamilies(); awsFetch();
   const v = document.getElementById('awsView'); if (v) v.scrollIntoView({ block: 'start' });
