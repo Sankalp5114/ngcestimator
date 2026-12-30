@@ -1160,6 +1160,28 @@ body{ background:var(--bg); }
 .app-shell.collapsed .sb-collapse{ justify-content:center; padding:8px 0; }
 @media (max-width:1100px){ .sb-collapse{ display:none; } .app-shell.collapsed{ --side-w:248px; } }
 
+
+/* AWS look: squid ink + AWS orange, only while the AWS tab is open */
+body.aws-mode .catalog-col, .awm-back{ --brand:#EC7211; --brand-2:#B25100; --brand-50:#FFF3E6; --brand-100:#FFD9B3; --navy-dim:rgba(236,114,17,.10); }
+body.aws-mode .catalog-col .page-icon{ background:linear-gradient(135deg,#37475A,#232F3E); box-shadow:0 10px 22px -12px rgba(35,47,62,.8); color:#FF9900; }
+body.aws-mode .catalog-col #catTitle{ color:#232F3E; }
+body.aws-mode .aws-view .aws-ico{ background:#232F3E; color:#FF9900; }
+body.aws-mode .aws-view .aws-card:hover{ border-color:#FF9900; box-shadow:0 6px 16px -10px rgba(236,114,17,.55); }
+body.aws-mode .aws-view .aws-card h4{ color:#232F3E; }
+body.aws-mode .aws-view .aws-cardbtn{ color:#232F3E; border-color:#D5DBDB; }
+body.aws-mode .aws-view .aws-card:hover .aws-cardbtn{ background:#FF9900; border-color:#FF9900; color:#16191F; }
+body.aws-mode .aws-view .aws-btn.primary, .awm-back .btn-dark, .awm-back .aws-add{ background:#FF9900; border-color:#EC7211; color:#16191F; }
+body.aws-mode .aws-view .aws-btn.primary:hover, body.aws-mode .aws-add:hover{ background:#EC7211; filter:none; }
+body.aws-mode .aws-view .aws-add{ background:#FF9900; color:#16191F; }
+body.aws-mode .aws-view .aws-table th{ background:#232F3E; color:#fff; border-bottom:0; }
+body.aws-mode .aws-view .aws-table tbody tr:hover td{ background:#FFF8EE; }
+body.aws-mode .aws-view .aws-search input:focus, body.aws-mode .aws-view .aws-opts select:focus{ border-color:#EC7211; box-shadow:0 0 0 3px rgba(236,114,17,.18); }
+body.aws-mode .aws-view .aws-prog-bar{ background:#FF9900; }
+.awm-back .awm-modal, .awm-back [class*="awm"] h3{ }
+.nav-item.aws-tab.active{ background:#232F3E; color:#fff; box-shadow:0 0 0 2px #FF9900 inset; }
+.nav-item.aws-tab.active .nav-ic{ background:#FF9900; color:#232F3E; }
+.nav-item.aws-tab .nav-ic{ color:#FF9900; }
+
 /* EC2 configurator */
 .aws-price small{ font-size:11.5px; font-weight:600; color:var(--text-faint); margin-right:2px; }
 .aws-cfg{ background:#fff !important; color:var(--brand-2) !important; border:1.5px solid var(--brand) !important; }
@@ -1941,6 +1963,7 @@ function initCardPrice(card) {
 }
 function renderCatalog() {
   const isAws = state.activeCategory === AWS_TAB;
+  document.body.classList.toggle('aws-mode', isAws);
   document.getElementById('awsView').hidden = !isAws;
   document.getElementById('productGrid').hidden = isAws;
   if (isAws) {
